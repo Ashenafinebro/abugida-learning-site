@@ -1,0 +1,3486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="bauhaus">
+  <title>Lesson 1.2: Distance and Midpoint — Abugida Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+      --surface-white: #ffffff;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --on-tertiary: #ffffff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Semantic */
+      --positive: #116b42;
+      --on-positive: #ffffff;
+      --positive-bg: #e3f2eb;
+      --warning: #9a5b00;
+      --warning-bg: #fff3d1;
+      --error-bg: #fde8e8;
+      --focus: #0055ff;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --border-thin: 1px solid var(--outline-variant);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.75rem, 1.5rem + 4.5vw, 5.25rem);
+      --headline-size: clamp(1.875rem, 1.25rem + 2.2vw, 2.75rem);
+      --subhead-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-thick);
+      z-index: 999;
+    }
+    .skip-link:focus { left: var(--space-md); top: var(--space-md); }
+
+    /* App Shell Layout (supports side-by-side Teacher Workspace) */
+    .lesson-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .lesson-shell.workspace-split {
+      grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.95fr);
+      align-items: start;
+    }
+
+    .lesson-main {
+      min-width: 0;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top Brand & Navigation Masthead (Static) */
+    .masthead {
+      border-bottom: var(--rule-heavy);
+      background-color: var(--surface-white);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .masthead-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border: var(--border-thick);
+      background-color: var(--primary-container);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--offset-shadow-sm);
+      flex-shrink: 0;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+    .brand-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+    }
+    .brand-unit {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .nav-link {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface);
+      text-decoration: none;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      border: var(--border-medium);
+      background-color: var(--background);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      background-color: var(--primary-container);
+      transform: translate(-1px, -1px);
+    }
+
+    /* Bauhaus Buttons */
+    .btn {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background-color: var(--surface-white);
+      color: var(--on-surface);
+      box-shadow: var(--offset-shadow-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-2px, -2px);
+      box-shadow: var(--offset-shadow);
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-primary {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-blue {
+      background-color: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .btn-blue:hover:not(:disabled) {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Typography & Titles */
+    .hero-block {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      padding-top: var(--space-md);
+    }
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .kicker-yellow {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+    .kicker-blue {
+      background-color: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+
+    h1.title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    h1.title mark {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-xs);
+      box-decoration-break: clone;
+    }
+    .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.4;
+      color: var(--on-surface-variant);
+      max-width: 56ch;
+      margin: 0 0 var(--space-lg) 0;
+    }
+
+    h2.section-heading {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    h3.sub-heading {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.15;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    /* Bauhaus Blocks & Section Openings */
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background-color: var(--surface-white);
+      padding: var(--space-lg);
+    }
+    .block-paper {
+      background-color: var(--surface-container-low);
+    }
+    .block-yellow {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .block-blue {
+      background-color: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .block-ink {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .section-open {
+      --accent: var(--tertiary);
+      border-top: var(--space-sm) solid var(--accent);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-accent-blue { --accent: var(--tertiary); }
+    .section-accent-red { --accent: var(--secondary); }
+    .section-accent-yellow { --accent: var(--primary-container); }
+    .section-accent-black { --accent: var(--primary); }
+
+    .section-header-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .section-intro {
+      margin: 0;
+      max-width: 62ch;
+      color: var(--on-surface);
+    }
+
+    /* Formula & Math formatting */
+    .math-box {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.35rem);
+      background-color: var(--surface-container);
+      border: var(--border-medium);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      font-variant-numeric: tabular-nums;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.1;
+      margin: 0 var(--space-xs);
+    }
+    .frac-num {
+      border-bottom: 2px solid var(--outline);
+      padding: 0 var(--space-xs) 2px;
+    }
+    .frac-den {
+      padding: 2px var(--space-xs) 0;
+    }
+    .sqrt {
+      display: inline-flex;
+      align-items: stretch;
+    }
+    .sqrt-sign {
+      font-weight: 700;
+      margin-right: 1px;
+    }
+    .sqrt-radicand {
+      border-top: 2px solid var(--outline);
+      padding-top: 2px;
+      padding-inline: var(--space-xs);
+    }
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Learning Objectives Checklist */
+    .obj-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .obj-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      border: var(--border-medium);
+      background-color: var(--surface-white);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .obj-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin: 2px 0 0 0;
+      accent-color: var(--tertiary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .obj-item.checked {
+      background-color: var(--positive-bg);
+    }
+    .obj-item.checked span {
+      text-decoration: line-through;
+      color: var(--on-surface-variant);
+    }
+
+    /* Interactive 2-column concept labs */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .svg-stage {
+      width: 100%;
+      border: var(--border-thick);
+      background-color: var(--surface-white);
+      padding: var(--space-sm);
+    }
+    .svg-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    /* Form Controls with visible labels above */
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+    .num-input {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: var(--space-sm);
+      min-height: 44px;
+      border: none;
+      border-bottom: var(--border-thick);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .num-input:focus-visible {
+      border-bottom-color: var(--tertiary);
+    }
+    .range-slider {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--tertiary);
+      cursor: pointer;
+    }
+
+    /* Step-by-Step Readout Cards */
+    .step-stack {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .step-card {
+      border: var(--border-medium);
+      background-color: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .step-card.active {
+      background-color: var(--primary-container);
+      transform: translateX(4px);
+    }
+    .step-card.done {
+      background-color: var(--surface-white);
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      min-width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-card.active .step-num {
+      background-color: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+
+    /* Key Figure Row */
+    .figure-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      border-top: var(--border-thick);
+      padding-top: var(--space-md);
+    }
+    .figure-tile {
+      border: var(--border-thick);
+      padding: var(--space-md);
+      background-color: var(--surface-white);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .figure-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+    }
+
+    /* Common Mistake Warning Panel */
+    .mistake-panel {
+      border: var(--border-thick);
+      border-left-width: 10px;
+      border-left-color: var(--secondary);
+      background-color: var(--surface-white);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .mistake-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .mistake-wrong {
+      border: var(--border-medium);
+      background-color: var(--error-bg);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .mistake-right {
+      border: var(--border-medium);
+      background-color: var(--positive-bg);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .tag-error {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background-color: var(--error);
+      color: var(--on-error);
+      padding: 2px var(--space-xs);
+      margin-bottom: var(--space-xs);
+    }
+    .tag-correct {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background-color: var(--positive);
+      color: var(--on-positive);
+      padding: 2px var(--space-xs);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Practice Questions 1-10 */
+    .practice-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .questions-list {
+      display: grid;
+      gap: var(--space-xl);
+    }
+    .question-card {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      background-color: var(--surface-white);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .question-card.hidden-by-filter {
+      display: none;
+    }
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--border-thick);
+      padding-bottom: var(--space-sm);
+    }
+    .q-badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .q-number {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.25rem;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .q-type-tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .q-body-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .q-prompt {
+      font-size: 1.125rem;
+      font-weight: 500;
+      margin: 0 0 var(--space-md) 0;
+    }
+    .q-steps-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .q-step-item {
+      border: var(--border-medium);
+      background-color: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .q-step-item.is-hidden {
+      display: none;
+    }
+    .q-answer-banner {
+      border: var(--border-thick);
+      background-color: var(--positive-bg);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .q-answer-banner.is-hidden {
+      display: none;
+    }
+
+    /* Teacher Workspace Panel */
+    .teacher-workspace {
+      display: none;
+      background-color: var(--surface-white);
+      border-left: var(--border-thick);
+      padding: var(--space-md);
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .lesson-shell.workspace-split .teacher-workspace {
+      display: flex;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .teacher-workspace.overlay-open {
+      display: flex;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(640px, 100vw);
+      z-index: 200;
+      box-shadow: -8px 0 0 var(--outline);
+      overflow-y: auto;
+    }
+    .workspace-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--border-thick);
+      padding-bottom: var(--space-sm);
+    }
+    .workspace-context {
+      background-color: var(--primary-container);
+      border: var(--border-medium);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+      padding: var(--space-sm);
+      border: var(--border-medium);
+      background-color: var(--surface-container-low);
+    }
+    .swatch-btn {
+      width: 44px;
+      height: 44px;
+      border: var(--border-thick);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--surface-white);
+      padding: 0;
+    }
+    .swatch-btn.active {
+      box-shadow: var(--offset-shadow-sm);
+      transform: translate(-1px, -1px);
+      outline: 2px solid var(--primary-container);
+    }
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--outline);
+      display: block;
+    }
+    .swatch-ink { background-color: var(--on-surface); }
+    .swatch-blue { background-color: var(--tertiary); }
+    .swatch-red { background-color: var(--secondary); }
+    .swatch-gold { background-color: var(--data-4); }
+
+    .board-canvas-wrap {
+      border: var(--border-thick);
+      background-color: var(--surface-white);
+      position: relative;
+      min-height: 340px;
+      height: 360px;
+      width: 100%;
+      touch-action: none;
+    }
+    .board-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .notes-textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: var(--space-md);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.55;
+      border: var(--border-thick);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      resize: vertical;
+    }
+    .status-line {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Floating Launcher when workspace is closed */
+    .workspace-fab {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      z-index: 150;
+      box-shadow: var(--offset-shadow);
+    }
+    .lesson-shell.workspace-split .workspace-fab,
+    .workspace-fab.is-hidden {
+      display: none;
+    }
+
+    /* Summary Table */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .vocab-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .vocab-table th {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+      background-color: var(--surface-container-high);
+      border-bottom: var(--border-thick);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .vocab-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--border-thin);
+      vertical-align: top;
+    }
+
+    /* SVG Styling using CSS variables */
+    .svg-grid-line {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+    }
+    .svg-axis {
+      stroke: var(--outline);
+      stroke-width: 2;
+    }
+    .svg-tick-text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--on-surface-variant);
+    }
+    .svg-label-bold {
+      font-family: var(--font-label);
+      font-size: 13px;
+      font-weight: 700;
+      fill: var(--on-surface);
+    }
+    .svg-label-blue {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      fill: var(--tertiary);
+    }
+    .svg-label-red {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      fill: var(--error);
+    }
+    .svg-label-green {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      fill: var(--positive);
+    }
+    .svg-seg-main {
+      stroke: var(--on-surface);
+      stroke-width: 3.5;
+      stroke-linecap: square;
+      fill: none;
+    }
+    .svg-seg-blue {
+      stroke: var(--tertiary);
+      stroke-width: 3.5;
+      stroke-linecap: square;
+      fill: none;
+    }
+    .svg-seg-red {
+      stroke: var(--secondary);
+      stroke-width: 3.5;
+      stroke-linecap: square;
+      fill: none;
+    }
+    .svg-seg-dashed {
+      stroke: var(--tertiary);
+      stroke-width: 2.5;
+      stroke-dasharray: 6 4;
+      fill: none;
+    }
+    .svg-seg-dashed-red {
+      stroke: var(--secondary);
+      stroke-width: 2.5;
+      stroke-dasharray: 6 4;
+      fill: none;
+    }
+    .svg-point-ink {
+      fill: var(--on-surface);
+      stroke: var(--surface-white);
+      stroke-width: 2;
+    }
+    .svg-point-blue {
+      fill: var(--tertiary);
+      stroke: var(--surface-white);
+      stroke-width: 2;
+    }
+    .svg-point-red {
+      fill: var(--secondary);
+      stroke: var(--surface-white);
+      stroke-width: 2;
+    }
+    .svg-point-yellow {
+      fill: var(--primary-container);
+      stroke: var(--outline);
+      stroke-width: 2.5;
+    }
+    .svg-point-green {
+      fill: var(--positive);
+      stroke: var(--surface-white);
+      stroke-width: 2;
+    }
+    .svg-tag-bg {
+      fill: var(--primary);
+    }
+    .svg-tag-text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--on-primary);
+    }
+    .svg-yellow-band {
+      fill: var(--primary-container);
+      opacity: 0.35;
+    }
+
+    /* Animated SVG draw helper */
+    .anim-draw {
+      transition: stroke-dashoffset var(--dur-long) var(--ease-out), opacity var(--dur-short) var(--ease-out);
+    }
+
+    /* Footer */
+    .lesson-footer {
+      border-top: var(--rule-heavy);
+      background-color: var(--surface-container-high);
+      padding: var(--space-lg);
+      margin-top: var(--space-2xl);
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .lesson-shell.workspace-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .lesson-shell.workspace-split .teacher-workspace {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(600px, 100vw);
+        z-index: 200;
+        box-shadow: -8px 0 0 var(--outline);
+      }
+      .hero-block,
+      .section-header-grid,
+      .lab-grid,
+      .q-body-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .masthead {
+        padding: var(--space-sm) var(--space-md);
+      }
+      .block,
+      .question-card {
+        padding: var(--space-md);
+      }
+      .workspace-fab {
+        bottom: var(--space-md);
+        right: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+<!-- ABUGIDA-BRAND:HEAD:START -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../brand/abugida-brand.css">
+<script src="../brand/abugida-teacher.js" defer></script>
+<style id="abugida-brand-map">
+:root:root{--secondary:#e63b2e;--tertiary:var(--ab-royal);--font-mono:var(--ab-font-sans);--border-thick:1px solid var(--outline-variant);--border-medium:1px solid var(--outline-variant);--offset-shadow:none;--offset-shadow-sm:none;--rule-heavy:1px solid var(--outline);--rounded:0.375rem;--rounded-lg:0.375rem;--rounded-full:0.25rem;--headline-size:clamp(1.625rem, 1.25rem + 1.5vw, 2.25rem);--subhead-size:clamp(1.15rem, 1.05rem + 0.4vw, 1.375rem);--body-size:clamp(1rem, 0.96rem + 0.2vw, 1.1rem);--label-size:clamp(0.72rem, 0.7rem + 0.1vw, 0.78rem);--display-size:clamp(2.35rem, 1.5rem + 3.2vw, 3.6rem);}
+.svg-label-red{fill:#cc0000;}
+.svg-point-green,.svg-label-green{fill:#116b42;}
+.btn:hover:not(:disabled),.btn:active:not(:disabled),.nav-link:hover,.swatch-btn.active{transform:none;}
+.btn:hover:not(:disabled){border-color:var(--ab-royal);}
+.teacher-workspace.overlay-open,.lesson-shell.workspace-split .teacher-workspace{box-shadow:-1px 0 0 var(--outline-variant);}
+.mistake-panel{border-left-width:5px;}
+h1.title mark{background:transparent;color:var(--ab-royal);}
+.kicker{letter-spacing:0.08em;}
+h1.title,h2.section-heading,.sub-heading{font-family:var(--font-headline);font-weight:600;letter-spacing:-0.02em;}
+h1.title{line-height:1.08;}
+.masthead .brand-lockup,
+footer.lesson-footer,
+#workspace-fab{display:none !important;}
+</style>
+<!-- ABUGIDA-BRAND:HEAD:END -->
+</head>
+<body>
+<!-- ABUGIDA-BRAND:HEADER:START -->
+<header class="ab-header" aria-label="Abugida Learning — Lesson Notes"><div class="ab-header-in"><span class="ab-brand"><img class="ab-logo" src="../brand/abugida-quill-provisional.png" alt=""><span class="ab-word">Abugida</span><span class="ab-learning">LEARNING</span></span><span class="ab-crumb">Geometry · Unit 1 · Geometry Basics · Lesson 1.2</span><a class="ab-back" href="../index.html#unit-1">← Unit 1</a><button type="button" class="ab-tw-btn" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span class="ab-tw-btn-text">Teacher Workspace</span></button><span class="ab-badge">Lesson Notes</span></div></header>
+<!-- ABUGIDA-BRAND:HEADER:END -->
+  <a class="skip-link" href="#main-content">Skip to lesson content</a>
+
+  <div class="lesson-shell" id="lesson-shell">
+    <div class="lesson-main">
+      <!-- Static Masthead with Abugida Learning Branding -->
+      <header class="masthead">
+        <div class="masthead-inner">
+          <div class="brand-lockup">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 26 26">
+                <line x1="4" y1="21" x2="22" y2="5" class="svg-seg-main" />
+                <line x1="4" y1="21" x2="22" y2="21" class="svg-seg-dashed" />
+                <line x1="22" y1="21" x2="22" y2="5" class="svg-seg-dashed-red" />
+                <circle cx="4" cy="21" r="3" class="svg-point-ink" />
+                <circle cx="13" cy="13" r="3" class="svg-point-yellow" />
+                <circle cx="22" cy="5" r="3" class="svg-point-blue" />
+              </svg>
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">Abugida Learning</span>
+              <span class="brand-unit">Unit 1 · Lesson 1.2 · Classroom Projection</span>
+            </div>
+          </div>
+
+          <nav class="nav-strip" aria-label="Lesson sections">
+            <a class="nav-link" href="#sec-ruler">01 Ruler</a>
+            <a class="nav-link" href="#sec-distance">02 Distance</a>
+            <a class="nav-link" href="#sec-midpoint">03 Midpoint</a>
+            <a class="nav-link" href="#sec-practice">04 Practice (1–10)</a>
+            <a class="nav-link" href="#sec-summary">05 Summary</a>
+            <button type="button" class="btn btn-primary" id="btn-toggle-split" onclick="toggleWorkspaceMode('split')">
+              Teacher Board
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <main id="main-content" class="page-grid">
+        <!-- HERO & REAL-WORLD HOOK -->
+        <section class="hero-block" aria-labelledby="hero-title">
+          <div>
+            <span class="kicker kicker-yellow">Unit 1 · Geometry Foundations</span>
+            <h1 class="title" id="hero-title">Distance &amp; <mark>Midpoint</mark></h1>
+            <p class="lede">
+              Measuring segments with numbers and coordinates — moving from straight steps on a number line to right triangles and exact averages on the coordinate plane.
+            </p>
+
+            <div class="block block-paper">
+              <h2 class="sub-heading">Learning Objectives</h2>
+              <p class="mono" style="font-size: var(--label-size); color: var(--on-surface-variant); margin-top: 0;">
+                Check off objectives live as you teach each segment:
+              </p>
+              <ul class="obj-list" id="objectives-list">
+                <li>
+                  <label class="obj-item" id="obj-wrap-0">
+                    <input type="checkbox" id="obj-0" onchange="toggleObjective(0, this.checked)">
+                    <span>Find the length of a segment on a number line using the <strong>Ruler Postulate</strong>.</span>
+                  </label>
+                </li>
+                <li>
+                  <label class="obj-item" id="obj-wrap-1">
+                    <input type="checkbox" id="obj-1" onchange="toggleObjective(1, this.checked)">
+                    <span>Use the <strong>Segment Addition Postulate</strong> to find unknown lengths.</span>
+                  </label>
+                </li>
+                <li>
+                  <label class="obj-item" id="obj-wrap-2">
+                    <input type="checkbox" id="obj-2" onchange="toggleObjective(2, this.checked)">
+                    <span>Find distance with the <strong>Distance Formula</strong>, in simplest radical form.</span>
+                  </label>
+                </li>
+                <li>
+                  <label class="obj-item" id="obj-wrap-3">
+                    <input type="checkbox" id="obj-3" onchange="toggleObjective(3, this.checked)">
+                    <span>Find a <strong>midpoint</strong> and a <strong>missing endpoint</strong> with the Midpoint Formula.</span>
+                  </label>
+                </li>
+                <li>
+                  <label class="obj-item" id="obj-wrap-4">
+                    <input type="checkbox" id="obj-4" onchange="toggleObjective(4, this.checked)">
+                    <span>Decide whether segments are <strong>congruent</strong> (<span class="mono">≅</span>).</span>
+                  </label>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Interactive Home-to-Library City Grid Hook -->
+          <div class="block">
+            <span class="kicker kicker-blue">Opening Intuition · City Grid</span>
+            <h2 class="sub-heading">Walking Blocks vs. Straight-Line Distance</h2>
+            <p style="margin-top: 0;">
+              From <strong>Home (1, 1)</strong> to the <strong>Library (4, 5)</strong>, streets force you to walk <strong class="mono">3 blocks</strong> east and <strong class="mono">4 blocks</strong> north (<strong class="mono">7 blocks</strong> total). As the crow flies, how far is it in a straight line?
+            </p>
+            <div class="svg-stage">
+              <svg id="svg-hook" viewBox="0 0 380 300" role="img" aria-label="Coordinate grid from Home at (1,1) to Library at (4,5)"></svg>
+            </div>
+            <div class="btn-row" style="margin-top: var(--space-md);">
+              <button type="button" class="btn btn-primary" onclick="animateHookGrid()">Play Comparison</button>
+              <button type="button" class="btn" onclick="resetHookGrid()">Reset</button>
+              <button type="button" class="btn" onclick="sendHookToBoard()">Note on Board</button>
+            </div>
+            <div class="math-box" id="hook-readout" style="margin-top: var(--space-md);" aria-live="polite">
+              <span>Press <strong>Play Comparison</strong> to trace walking path vs. diagonal.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 01: RULER & SEGMENT ADDITION -->
+        <section id="sec-ruler" class="section-open section-accent-blue" aria-labelledby="h-ruler">
+          <div class="section-header-grid">
+            <div>
+              <span class="kicker kicker-blue">Part 01 · Number Line</span>
+              <h2 class="section-heading" id="h-ruler">Ruler Postulate &amp; Segment Addition</h2>
+            </div>
+            <p class="section-intro">
+              On a one-dimensional number line, distance is always non-negative. Subtract the coordinates in either order and take the absolute value.
+            </p>
+          </div>
+
+          <div class="lab-grid">
+            <div class="block">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+                <h3 class="sub-heading" style="margin: 0;">Interactive Number Line · Postulate 1.6</h3>
+                <button type="button" class="btn" onclick="sendRulerToBoard()">Send to Board</button>
+              </div>
+              <div class="svg-stage">
+                <svg id="svg-ruler" viewBox="0 0 640 190" role="img" aria-label="Interactive number line showing points A and B"></svg>
+              </div>
+
+              <div class="control-grid" style="margin-top: var(--space-md);">
+                <div class="field-group">
+                  <label class="field-label" for="ruler-a-slider">Point A Coordinate</label>
+                  <input type="range" class="range-slider" id="ruler-a-slider" min="-6" max="7" step="1" value="-3" oninput="syncRulerAFromSlider(this.value)">
+                  <input type="number" class="num-input" id="ruler-a-num" min="-6" max="7" step="1" value="-3" oninput="syncRulerAFromNum(this.value)">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="ruler-b-slider">Point B Coordinate</label>
+                  <input type="range" class="range-slider" id="ruler-b-slider" min="-6" max="7" step="1" value="5" oninput="syncRulerBFromSlider(this.value)">
+                  <input type="number" class="num-input" id="ruler-b-num" min="-6" max="7" step="1" value="5" oninput="syncRulerBFromNum(this.value)">
+                </div>
+              </div>
+
+              <div class="btn-row" style="margin-top: var(--space-md);">
+                <button type="button" class="btn btn-primary" onclick="animateRulerHop()">Animate Unit Hops</button>
+                <button type="button" class="btn" onclick="setRulerPreset(-3, 5)">Slide Preset (−3, 5)</button>
+                <button type="button" class="btn" onclick="toggleCongruenceCompare()" id="btn-cong-toggle">Show Congruent Segment CD</button>
+              </div>
+            </div>
+
+            <div class="step-stack">
+              <div class="block block-paper">
+                <span class="kicker">Postulate 1.6 · Ruler Postulate</span>
+                <p style="margin: 0 0 var(--space-sm) 0;">The distance between points with coordinates <span class="mono">a</span> and <span class="mono">b</span> is <strong class="mono">|a − b|</strong>.</p>
+                <div class="math-box" id="ruler-formula-readout" aria-live="polite">
+                  <span>AB = |5 − (−3)| = 8</span>
+                </div>
+                <p id="ruler-order-check" class="mono" style="font-size: var(--label-size); color: var(--on-surface-variant); margin: var(--space-sm) 0 0 0;">
+                  Reverse order: |−3 − 5| = |−8| = 8 (same length!)
+                </p>
+              </div>
+
+              <div class="block" id="congruence-card">
+                <span class="kicker kicker-yellow">Congruence Notation</span>
+                <p style="margin: 0 0 var(--space-sm) 0;">
+                  <strong>Congruent segments</strong> have the exact same length. Matching tick marks show <span class="mono">AB ≅ CD</span> (geometric figures are congruent). Write <span class="mono">AB = CD</span> without a bar for equal numerical lengths.
+                </p>
+                <div id="congruence-live-status" class="mono" style="font-size: 0.95rem; font-weight: 700;">
+                  Toggle “Show Congruent Segment CD” to test matching lengths.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Postulate 1.7 Segment Addition -->
+          <div class="block">
+            <div class="lab-grid">
+              <div>
+                <span class="kicker kicker-blue">Postulate 1.7 · Segment Addition</span>
+                <h3 class="sub-heading">Part + Part = Whole (<span class="mono">AB + BC = AC</span>)</h3>
+                <p style="margin-top: 0;">
+                  If <span class="mono">B</span> is between <span class="mono">A</span> and <span class="mono">C</span>, then <strong class="mono">AB + BC = AC</strong>. Drag point <span class="mono">B</span> along the bar or step through the algebra example from class.
+                </p>
+                <div class="svg-stage">
+                  <svg id="svg-segadd" viewBox="0 0 560 150" role="img" aria-label="Segment Addition diagram A to B to C"></svg>
+                </div>
+                <div class="field-group" style="margin-top: var(--space-md);">
+                  <label class="field-label" for="segadd-slider">Slide Point B Between A and C (Total AC = 21)</label>
+                  <input type="range" class="range-slider" id="segadd-slider" min="2" max="19" step="1" value="11" oninput="updateSegAddVisual(this.value)">
+                </div>
+              </div>
+
+              <div>
+                <h3 class="sub-heading">Algebra Walkthrough: <span class="mono">AB = 2x + 1, BC = x + 5, AC = 21</span></h3>
+                <div class="step-stack" id="segadd-steps">
+                  <div class="step-card" id="seg-step-0">
+                    <span class="step-num">1</span>
+                    <div><strong>Set up Segment Addition:</strong> <span class="mono">(2x + 1) + (x + 5) = 21</span></div>
+                  </div>
+                  <div class="step-card" id="seg-step-1">
+                    <span class="step-num">2</span>
+                    <div><strong>Combine like terms:</strong> <span class="mono">3x + 6 = 21 → 3x = 15 → x = 5</span></div>
+                  </div>
+                  <div class="step-card" id="seg-step-2">
+                    <span class="step-num">3</span>
+                    <div><strong>Substitute back &amp; check:</strong> <span class="mono">AB = 11, BC = 10 → 11 + 10 = 21 ✓</span></div>
+                  </div>
+                </div>
+                <div class="btn-row" style="margin-top: var(--space-md);">
+                  <button type="button" class="btn btn-primary" onclick="stepSegAddAlgebra()">Next Algebra Step</button>
+                  <button type="button" class="btn" onclick="resetSegAddAlgebra()">Reset Steps</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 02: THE DISTANCE FORMULA -->
+        <section id="sec-distance" class="section-open section-accent-red" aria-labelledby="h-distance">
+          <div class="section-header-grid">
+            <div>
+              <span class="kicker">Part 02 · Coordinate Plane</span>
+              <h2 class="section-heading" id="h-distance">The Distance Formula &amp; Simplest Radical Form</h2>
+            </div>
+            <p class="section-intro">
+              The Distance Formula is the Pythagorean Theorem on a coordinate grid: the horizontal change <span class="mono">Δx</span> and vertical change <span class="mono">Δy</span> form the legs of a right triangle.
+            </p>
+          </div>
+
+          <div class="math-box">
+            <span>d =</span>
+            <span class="sqrt">
+              <span class="sqrt-sign">√</span>
+              <span class="sqrt-radicand">(x₂ − x₁)² + (y₂ − y₁)²</span>
+            </span>
+            <span style="font-size: var(--label-size); color: var(--on-surface-variant); margin-left: auto;">
+              SQUARE → ADD → ROOT → SIMPLIFY
+            </span>
+          </div>
+
+          <div class="lab-grid">
+            <div class="block">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+                <h3 class="sub-heading" style="margin: 0;">Animated Right-Triangle Explorer</h3>
+                <button type="button" class="btn" onclick="sendDistanceToBoard()">Send to Board</button>
+              </div>
+
+              <div class="btn-row" style="margin-bottom: var(--space-md);">
+                <button type="button" class="btn btn-primary" onclick="loadDistancePresetKey('ex1')">Ex 1: P(−2,3), Q(4,−5)</button>
+                <button type="button" class="btn" onclick="loadDistancePresetKey('ex2')">Ex 2: J(1,1), K(5,9)</button>
+                <button type="button" class="btn" onclick="loadDistancePresetKey('tri345')">3-4-5 Triangle</button>
+              </div>
+
+              <div class="svg-stage">
+                <svg id="svg-distance" viewBox="0 0 520 420" role="img" aria-label="Interactive coordinate plane for Distance Formula"></svg>
+              </div>
+
+              <div class="control-grid" style="margin-top: var(--space-md);">
+                <div class="field-group">
+                  <label class="field-label" for="dist-x1">x₁</label>
+                  <input type="number" class="num-input" id="dist-x1" min="-8" max="8" value="-2" oninput="updateDistanceCustom()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="dist-y1">y₁</label>
+                  <input type="number" class="num-input" id="dist-y1" min="-8" max="9" value="3" oninput="updateDistanceCustom()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="dist-x2">x₂</label>
+                  <input type="number" class="num-input" id="dist-x2" min="-8" max="8" value="4" oninput="updateDistanceCustom()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="dist-y2">y₂</label>
+                  <input type="number" class="num-input" id="dist-y2" min="-8" max="9" value="-5" oninput="updateDistanceCustom()">
+                </div>
+              </div>
+            </div>
+
+            <div class="step-stack">
+              <div class="block block-paper">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+                  <span class="kicker" id="dist-preset-label" style="margin: 0;">Example 1 · P(−2,3) to Q(4,−5)</span>
+                </div>
+                <div class="btn-row" style="margin-bottom: var(--space-md);">
+                  <button type="button" class="btn btn-primary" onclick="playDistanceAnimation()">Play 4-Step Animation</button>
+                  <button type="button" class="btn" onclick="stepDistanceAnimation()">Next Step</button>
+                  <button type="button" class="btn" onclick="resetDistanceAnimation()">Reset</button>
+                </div>
+
+                <div class="step-stack" id="dist-steps">
+                  <div class="step-card" id="d-step-1">
+                    <span class="step-num">1</span>
+                    <div id="d-step-1-text" class="mono">Plot endpoints &amp; draw segment.</div>
+                  </div>
+                  <div class="step-card" id="d-step-2">
+                    <span class="step-num">2</span>
+                    <div id="d-step-2-text" class="mono">Find legs: Δx = 6, Δy = −8.</div>
+                  </div>
+                  <div class="step-card" id="d-step-3">
+                    <span class="step-num">3</span>
+                    <div id="d-step-3-text" class="mono">Square &amp; add: 6² + (−8)² = 36 + 64 = 100.</div>
+                  </div>
+                  <div class="step-card" id="d-step-4">
+                    <span class="step-num">4</span>
+                    <div id="d-step-4-text" class="mono">Take root &amp; simplify: √100 = 10.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="figure-row" style="border-top: none; padding-top: 0;">
+                <div class="figure-tile">
+                  <div class="figure-label">Exact Distance</div>
+                  <div class="figure-val" id="dist-exact-val">10</div>
+                </div>
+                <div class="figure-tile">
+                  <div class="figure-label">Decimal Approx.</div>
+                  <div class="figure-val" id="dist-dec-val">10.00</div>
+                </div>
+              </div>
+
+              <div class="mistake-panel">
+                <h3 class="sub-heading" style="margin: 0;">Common Mistake Alert</h3>
+                <div class="mistake-grid">
+                  <div class="mistake-wrong">
+                    <span class="tag-error">Do Not Split the Root</span>
+                    <div class="mono">√(36 + 64) ≠ 6 + 8 = 14</div>
+                    <div class="mono" style="margin-top: var(--space-xs);">Also: (−6)² is +36, not −36!</div>
+                  </div>
+                  <div class="mistake-right">
+                    <span class="tag-correct">Add First, Then Root</span>
+                    <div class="mono">√(36 + 64) = √100 = 10 ✓</div>
+                    <div class="mono" style="margin-top: var(--space-xs);">Factor squares: √80 = √(16·5) = 4√5</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 03: THE MIDPOINT FORMULA & MISSING ENDPOINT -->
+        <section id="sec-midpoint" class="section-open section-accent-yellow" aria-labelledby="h-midpoint">
+          <div class="section-header-grid">
+            <div>
+              <span class="kicker kicker-yellow">Part 03 · Finding the Middle</span>
+              <h2 class="section-heading" id="h-midpoint">The Midpoint Formula &amp; Missing Endpoint</h2>
+            </div>
+            <p class="section-intro">
+              To find the midpoint <span class="mono">M</span>, average the <span class="mono">x</span>-coordinates and average the <span class="mono">y</span>-coordinates. To find a missing endpoint <span class="mono">B</span>, repeat the exact same step from <span class="mono">A</span> to <span class="mono">M</span>.
+            </p>
+          </div>
+
+          <div class="math-box">
+            <span>M =</span>
+            <span>(</span>
+            <span class="frac"><span class="frac-num">x₁ + x₂</span><span class="frac-den">2</span></span>
+            <span>,</span>
+            <span class="frac"><span class="frac-num">y₁ + y₂</span><span class="frac-den">2</span></span>
+            <span>)</span>
+            <span style="font-size: var(--label-size); color: var(--on-surface-variant); margin-left: auto;">
+              AM = MB · SAME STEP FOR MISSING ENDPOINT
+            </span>
+          </div>
+
+          <div class="lab-grid">
+            <div class="block">
+              <div class="btn-row" style="justify-content: space-between; margin-bottom: var(--space-md);">
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary" id="btn-mid-mode-mid" onclick="setMidpointMode('midpoint')">Mode A: Find Midpoint</button>
+                  <button type="button" class="btn" id="btn-mid-mode-end" onclick="setMidpointMode('endpoint')">Mode B: Missing Endpoint</button>
+                </div>
+                <button type="button" class="btn" onclick="sendMidpointToBoard()">Send to Board</button>
+              </div>
+
+              <div class="svg-stage">
+                <svg id="svg-midpoint" viewBox="0 0 520 420" role="img" aria-label="Interactive coordinate plane for Midpoint and Missing Endpoint"></svg>
+              </div>
+
+              <div class="control-grid" style="margin-top: var(--space-md);">
+                <div class="field-group">
+                  <label class="field-label" for="mid-x1">Point A (x₁)</label>
+                  <input type="number" class="num-input" id="mid-x1" min="-8" max="8" value="-4" oninput="updateMidpointCustom()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="mid-y1">Point A (y₁)</label>
+                  <input type="number" class="num-input" id="mid-y1" min="-8" max="9" value="2" oninput="updateMidpointCustom()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" id="mid-label-x2" for="mid-x2">Point B (x₂)</label>
+                  <input type="number" class="num-input" id="mid-x2" min="-8" max="8" value="6" oninput="updateMidpointCustom()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" id="mid-label-y2" for="mid-y2">Point B (y₂)</label>
+                  <input type="number" class="num-input" id="mid-y2" min="-8" max="9" value="8" oninput="updateMidpointCustom()">
+                </div>
+              </div>
+            </div>
+
+            <div class="step-stack">
+              <div class="block block-paper">
+                <div class="btn-row" style="margin-bottom: var(--space-md);">
+                  <button type="button" class="btn btn-primary" onclick="playMidpointAnimation()">Play Animation</button>
+                  <button type="button" class="btn" onclick="loadMidpointPreset('midpoint', -4, 2, 6, 8)">Ex 3: A(−4,2), B(6,8)</button>
+                  <button type="button" class="btn" onclick="loadMidpointPreset('endpoint', 1, 4, 3, -1)">Ex 4: A(1,4), M(3,−1)</button>
+                </div>
+
+                <div class="step-stack" id="mid-steps">
+                  <div class="step-card" id="m-step-1">
+                    <span class="step-num">1</span>
+                    <div id="m-step-1-text" class="mono">Plot A(−4, 2) and B(6, 8).</div>
+                  </div>
+                  <div class="step-card" id="m-step-2">
+                    <span class="step-num">2</span>
+                    <div id="m-step-2-text" class="mono">Average x: (−4 + 6) ÷ 2 = 1.</div>
+                  </div>
+                  <div class="step-card" id="m-step-3">
+                    <span class="step-num">3</span>
+                    <div id="m-step-3-text" class="mono">Average y: (2 + 8) ÷ 2 = 5.</div>
+                  </div>
+                  <div class="step-card" id="m-step-4">
+                    <span class="step-num">4</span>
+                    <div id="m-step-4-text" class="mono">Midpoint M = (1, 5). Check: AM = MB.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="figure-tile">
+                <div class="figure-label" id="mid-result-label">Calculated Midpoint M</div>
+                <div class="figure-val" id="mid-result-val">(1, 5)</div>
+              </div>
+
+              <div class="mistake-panel">
+                <h3 class="sub-heading" style="margin: 0;">Common Mistake · Missing Endpoint</h3>
+                <div class="mistake-grid">
+                  <div class="mistake-wrong">
+                    <span class="tag-error">Do Not Average A and M</span>
+                    <div class="mono">Avg of (1,4) &amp; (3,−1) = (2, 1.5)</div>
+                    <p style="margin: var(--space-xs) 0 0 0; font-size: 0.9rem;">M is the middle, not an end!</p>
+                  </div>
+                  <div class="mistake-right">
+                    <span class="tag-correct">Take the Same Step Again</span>
+                    <div class="mono">A→M: (+2, −5)</div>
+                    <div class="mono">M→B: (3+2, −1−5) = (5, −6) ✓</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 04: CLASSROOM PRACTICE (QUESTIONS 1-10) -->
+        <section id="sec-practice" class="section-open section-accent-black" aria-labelledby="h-practice">
+          <div class="section-header-grid">
+            <div>
+              <span class="kicker">Part 04 · Classroom Practice</span>
+              <h2 class="section-heading" id="h-practice">Guided Problems &amp; Worked Solutions (Q1–Q10)</h2>
+            </div>
+            <p class="section-intro">
+              Project one question at a time. Reveal solution steps sequentially as students discuss, or click <strong>Send to Board</strong> to work out the algebra and sketches live.
+            </p>
+          </div>
+
+          <div class="practice-filter-bar" role="group" aria-label="Filter practice questions">
+            <button type="button" class="btn btn-primary" id="filter-all" onclick="filterQuestions('all')">All 10 Questions</button>
+            <button type="button" class="btn" id="filter-numline" onclick="filterQuestions('numline')">Number Line (Q1–Q2)</button>
+            <button type="button" class="btn" id="filter-coord" onclick="filterQuestions('coord')">Coordinate Plane (Q3–Q6)</button>
+            <button type="button" class="btn" id="filter-algebra" onclick="filterQuestions('algebra')">Algebra &amp; Error (Q7–Q8)</button>
+            <button type="button" class="btn" id="filter-challenge" onclick="filterQuestions('challenge')">Map &amp; Challenge (Q9–Q10)</button>
+          </div>
+
+          <div class="questions-list" id="questions-container">
+            <!-- Populated cleanly by script from verified source data -->
+          </div>
+        </section>
+
+        <!-- SECTION 05: LESSON SUMMARY -->
+        <section id="sec-summary" class="section-open section-accent-blue" aria-labelledby="h-summary">
+          <div class="section-header-grid">
+            <div>
+              <span class="kicker kicker-blue">Part 05 · Lesson Summary</span>
+              <h2 class="section-heading" id="h-summary">Key Takeaways &amp; Reference Sheet</h2>
+            </div>
+            <p class="section-intro">
+              Review before exit tickets: match the method to the dimension (1D number line vs. 2D coordinate plane) and check every sign before squaring or averaging.
+            </p>
+          </div>
+
+          <div class="summary-grid">
+            <div class="block">
+              <span class="kicker kicker-blue">1D · Number Line</span>
+              <h3 class="sub-heading">Ruler &amp; Segment Addition</h3>
+              <p><strong>Ruler Postulate (1.6):</strong> Distance between <span class="mono">a</span> and <span class="mono">b</span> is <span class="mono">AB = |a − b|</span>.</p>
+              <p style="margin-bottom: 0;"><strong>Segment Addition (1.7):</strong> If <span class="mono">B</span> is between <span class="mono">A</span> and <span class="mono">C</span>, then <span class="mono">AB + BC = AC</span> (essential for Unit 2 proofs).</p>
+            </div>
+
+            <div class="block">
+              <span class="kicker">2D · Coordinate Plane</span>
+              <h3 class="sub-heading">Distance &amp; Midpoint</h3>
+              <p><strong>Distance:</strong> Square the changes (<span class="mono">Δx², Δy²</span>), add them together, take the square root, and simplify the radical.</p>
+              <p style="margin-bottom: 0;"><strong>Midpoint:</strong> Average the <span class="mono">x</span>-coordinates and average the <span class="mono">y</span>-coordinates. For a missing endpoint, take the same step again from <span class="mono">M</span>.</p>
+            </div>
+
+            <div class="block block-yellow">
+              <span class="kicker">Key Reminders</span>
+              <h3 class="sub-heading">Common Mistakes to Avoid</h3>
+              <p>Never split a square root across addition: <span class="mono">√(36 + 64) ≠ 6 + 8</span>.</p>
+              <p style="margin-bottom: 0;">Never average <span class="mono">A</span> and <span class="mono">M</span> to find <span class="mono">B</span> — <span class="mono">M</span> is the midpoint, not an endpoint.</p>
+            </div>
+          </div>
+
+          <div class="block">
+            <h3 class="sub-heading">Key Vocabulary</h3>
+            <table class="vocab-table">
+              <thead>
+                <tr>
+                  <th scope="col">Term</th>
+                  <th scope="col">Definition &amp; Notation</th>
+                  <th scope="col">Classroom Check</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Congruent Segments</strong></td>
+                  <td>Segments with the exact same length (<span class="mono">AB ≅ CD</span>).</td>
+                  <td>Show equality with matching tick marks; write <span class="mono">AB = CD</span> without a bar for numbers.</td>
+                </tr>
+                <tr>
+                  <td><strong>Midpoint</strong></td>
+                  <td>A point <span class="mono">M</span> that splits a segment into two equal parts (<span class="mono">AM = MB</span>).</td>
+                  <td>Average endpoints on a number line or coordinate plane.</td>
+                </tr>
+                <tr>
+                  <td><strong>Missing Endpoint</strong></td>
+                  <td>The far end <span class="mono">B</span> when <span class="mono">A</span> and midpoint <span class="mono">M</span> are known.</td>
+                  <td>Compute step <span class="mono">A → M</span>, then apply the exact same step from <span class="mono">M → B</span>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="lesson-footer">
+        <div class="footer-inner">
+          <span><strong>Abugida Learning</strong> · Unit 1 Lesson 1.2: Distance and Midpoint</span>
+          <span>Source: Lesson 1.2 — Distance and Midpoint — Classroom Presentation</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- DEDICATED TEACHER WORKSPACE (Split-Screen or Overlay Board + Notes) -->
+    <aside class="teacher-workspace" id="teacher-workspace" aria-label="Teacher projection workspace and notes">
+      <div class="workspace-header">
+        <div>
+          <span class="kicker" style="margin-bottom: 2px;">Abugida Learning</span>
+          <h2 class="sub-heading" style="margin: 0;">Teacher Workspace</h2>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-mode-switch" onclick="toggleWorkspaceLayout()">Expand</button>
+          <button type="button" class="btn btn-primary" onclick="closeWorkspace()">Hide</button>
+        </div>
+      </div>
+
+      <div class="workspace-context" id="ws-context-bar">
+        <span id="ws-context-label">Free Chalkboard · Lesson 1.2</span>
+        <button type="button" class="btn" style="min-height: 36px; padding: 2px var(--space-sm);" onclick="clearContextBanner()">Clear Topic</button>
+      </div>
+
+      <div>
+        <div class="field-label" style="margin-bottom: var(--space-xs);">Live Sketchpad (Mouse, Touch, or Stylus)</div>
+        <div class="canvas-toolbar" role="toolbar" aria-label="Drawing tools">
+          <button type="button" class="swatch-btn active" id="swatch-ink" onclick="setBoardColor('ink')" aria-label="Black ink color"><span class="swatch-dot swatch-ink"></span></button>
+          <button type="button" class="swatch-btn" id="swatch-blue" onclick="setBoardColor('blue')" aria-label="Blue ink color"><span class="swatch-dot swatch-blue"></span></button>
+          <button type="button" class="swatch-btn" id="swatch-red" onclick="setBoardColor('red')" aria-label="Red ink color"><span class="swatch-dot swatch-red"></span></button>
+          <button type="button" class="swatch-btn" id="swatch-gold" onclick="setBoardColor('gold')" aria-label="Gold ink color"><span class="swatch-dot swatch-gold"></span></button>
+
+          <button type="button" class="btn btn-active" id="tool-pen" onclick="setBoardTool('pen')">Pen</button>
+          <button type="button" class="btn" id="tool-line" onclick="setBoardTool('line')">Line</button>
+          <button type="button" class="btn" id="tool-eraser" onclick="setBoardTool('eraser')">Eraser</button>
+
+          <button type="button" class="btn" id="bg-grid-btn" onclick="cycleBoardGrid()">Grid: Coords</button>
+          <button type="button" class="btn" onclick="undoBoardStroke()">Undo</button>
+          <button type="button" class="btn" id="btn-clear-board" onclick="clearBoardCanvas(this)">Clear Board</button>
+        </div>
+
+        <div class="board-canvas-wrap" id="board-canvas-wrap" style="margin-top: var(--space-xs);">
+          <canvas id="teacher-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="teacher-notes-input">Teacher Explanation &amp; Class Notes</label>
+        <textarea class="notes-textarea" id="teacher-notes-input" placeholder="Type worked algebra steps, student misconceptions to revisit, or homework reminders while projecting..." oninput="handleNotesInput(this.value)"></textarea>
+      </div>
+
+      <div class="status-line">
+        <span id="ws-save-status">Ready · Auto-saves to session</span>
+        <div class="btn-row">
+          <button type="button" class="btn" onclick="exportTeacherNotes()">Export Notes (.txt)</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Floating Launcher when Teacher Workspace is hidden -->
+  <button type="button" class="btn btn-primary workspace-fab" id="workspace-fab" onclick="toggleWorkspaceMode('split')">
+    Open Teacher Board
+  </button>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // STATE & PALETTE HELPERS
+    // =========================================================================
+    const SVG_NS = `http://www.w3.org/2000/svg`;
+
+    let appState = {
+      objectives: [false, false, false, false, false],
+      workspaceMode: 'closed', // 'closed' | 'split' | 'overlay'
+      contextTitle: `Free Chalkboard · Lesson 1.2`,
+      contextHint: ``,
+      notesText: ``,
+      boardGrid: 'coords', // 'blank' | 'lined' | 'coords'
+      strokes: [],
+      questionRevealed: {} // { q1: 0..steps.length }
+    };
+
+    let boardTool = 'pen';
+    let boardColorKey = 'ink';
+    let isDrawing = false;
+    let activeStroke = null;
+    let canvasCtx = null;
+    let hookAnimTimer = null;
+    let distAnimTimer = null;
+    let midAnimTimer = null;
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function createSvgEl(tag, attrs) {
+      const el = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function (k) {
+          el.setAttribute(k, String(attrs[k]));
+        });
+      }
+      return el;
+    }
+
+    async function persistState() {
+      const statusEl = document.getElementById('ws-save-status');
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+          if (statusEl) statusEl.textContent = `Saved · ${appState.strokes.length} strokes`;
+        } catch (e) {
+          if (statusEl) statusEl.textContent = `Session active`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // LEARNING OBJECTIVES
+    // =========================================================================
+    function toggleObjective(idx, checked) {
+      appState.objectives[idx] = !!checked;
+      const wrap = document.getElementById(`obj-wrap-${idx}`);
+      if (wrap) {
+        if (checked) wrap.classList.add('checked');
+        else wrap.classList.remove('checked');
+      }
+      persistState();
+    }
+
+    // =========================================================================
+    // OPENING HOOK: HOME TO LIBRARY CITY GRID
+    // =========================================================================
+    let hookStep = 0;
+
+    function drawHookGrid(step) {
+      const svg = document.getElementById('svg-hook');
+      if (!svg) return;
+      svg.innerHTML = '';
+
+      const padL = 44;
+      const padB = 36;
+      const w = 380;
+      const h = 300;
+      const unitX = 48;
+      const unitY = 40;
+      const mapX = function (x) { return padL + x * unitX; };
+      const mapY = function (y) { return h - padB - y * unitY; };
+
+      // Grid lines 0..6
+      for (let gx = 0; gx <= 6; gx++) {
+        svg.appendChild(createSvgEl('line', {
+          x1: mapX(gx), y1: mapY(0), x2: mapX(gx), y2: mapY(6),
+          class: gx === 0 ? 'svg-axis' : 'svg-grid-line'
+        }));
+        if (gx > 0) {
+          const t = createSvgEl('text', { x: mapX(gx), y: mapY(0) + 18, 'text-anchor': 'middle', class: 'svg-tick-text' });
+          t.textContent = String(gx);
+          svg.appendChild(t);
+        }
+      }
+      for (let gy = 0; gy <= 6; gy++) {
+        svg.appendChild(createSvgEl('line', {
+          x1: mapX(0), y1: mapY(gy), x2: mapX(6), y2: mapY(gy),
+          class: gy === 0 ? 'svg-axis' : 'svg-grid-line'
+        }));
+        if (gy > 0) {
+          const t = createSvgEl('text', { x: mapX(0) - 12, y: mapY(gy) + 4, 'text-anchor': 'end', class: 'svg-tick-text' });
+          t.textContent = String(gy);
+          svg.appendChild(t);
+        }
+      }
+
+      // Axis labels
+      const xl = createSvgEl('text', { x: mapX(6) + 10, y: mapY(0) + 4, class: 'svg-label-bold' });
+      xl.textContent = `x`;
+      svg.appendChild(xl);
+      const yl = createSvgEl('text', { x: mapX(0) - 10, y: mapY(6) - 6, class: 'svg-label-bold' });
+      yl.textContent = `y`;
+      svg.appendChild(yl);
+
+      // Step 1: Horizontal walk (1,1) -> (4,1)
+      if (step >= 1) {
+        svg.appendChild(createSvgEl('line', {
+          x1: mapX(1), y1: mapY(1), x2: mapX(4), y2: mapY(1),
+          class: 'svg-seg-blue'
+        }));
+        const lbl3 = createSvgEl('text', { x: mapX(2.5), y: mapY(1) + 18, 'text-anchor': 'middle', class: 'svg-label-blue' });
+        lbl3.textContent = `3 blocks east`;
+        svg.appendChild(lbl3);
+      }
+
+      // Step 2: Vertical walk (4,1) -> (4,5)
+      if (step >= 2) {
+        svg.appendChild(createSvgEl('line', {
+          x1: mapX(4), y1: mapY(1), x2: mapX(4), y2: mapY(5),
+          class: 'svg-seg-blue'
+        }));
+        // Right angle square
+        svg.appendChild(createSvgEl('polyline', {
+          points: `${mapX(4) - 10},${mapY(1)} ${mapX(4) - 10},${mapY(1) - 10} ${mapX(4)},${mapY(1) - 10}`,
+          fill: 'none',
+          stroke: 'var(--outline)',
+          'stroke-width': '2'
+        }));
+        const lbl4 = createSvgEl('text', { x: mapX(4) + 10, y: mapY(3), class: 'svg-label-blue' });
+        lbl4.textContent = `4 blocks`;
+        svg.appendChild(lbl4);
+      }
+
+      // Step 3: Straight diagonal (1,1) -> (4,5)
+      if (step >= 3) {
+        svg.appendChild(createSvgEl('line', {
+          x1: mapX(1), y1: mapY(1), x2: mapX(4), y2: mapY(5),
+          class: 'svg-seg-red'
+        }));
+        const tag = createSvgEl('rect', { x: mapX(1.7) - 34, y: mapY(3.3) - 13, width: 88, height: 22, class: 'svg-tag-bg' });
+        svg.appendChild(tag);
+        const lbl5 = createSvgEl('text', { x: mapX(1.7) + 10, y: mapY(3.3) + 2, 'text-anchor': 'middle', class: 'svg-tag-text' });
+        lbl5.textContent = `5 blocks!`;
+        svg.appendChild(lbl5);
+      }
+
+      // Endpoints Home (1,1) and Library (4,5)
+      svg.appendChild(createSvgEl('circle', { cx: mapX(1), cy: mapY(1), r: 6, class: 'svg-point-ink' }));
+      const homeT = createSvgEl('text', { x: mapX(1), y: mapY(1) - 12, 'text-anchor': 'middle', class: 'svg-label-bold' });
+      homeT.textContent = `Home (1,1)`;
+      svg.appendChild(homeT);
+
+      svg.appendChild(createSvgEl('circle', { cx: mapX(4), cy: mapY(5), r: 6, class: 'svg-point-red' }));
+      const libT = createSvgEl('text', { x: mapX(4), y: mapY(5) - 12, 'text-anchor': 'middle', class: 'svg-label-bold' });
+      libT.textContent = `Library (4,5)`;
+      svg.appendChild(libT);
+    }
+
+    function animateHookGrid() {
+      clearInterval(hookAnimTimer);
+      hookStep = 0;
+      const readout = document.getElementById('hook-readout');
+      drawHookGrid(0);
+      hookAnimTimer = setInterval(function () {
+        hookStep += 1;
+        drawHookGrid(hookStep);
+        if (readout) {
+          if (hookStep === 1) readout.innerHTML = `<span>Walk <strong>3 blocks east</strong> along x…</span>`;
+          else if (hookStep === 2) readout.innerHTML = `<span>Then <strong>4 blocks north</strong> → 3 + 4 = 7 blocks walking.</span>`;
+          else if (hookStep >= 3) {
+            readout.innerHTML = `<span>Straight line = √(3² + 4²) = √25 = <strong>5 blocks</strong>!</span>`;
+            clearInterval(hookAnimTimer);
+          }
+        }
+      }, 650);
+    }
+
+    function resetHookGrid() {
+      clearInterval(hookAnimTimer);
+      hookStep = 0;
+      drawHookGrid(0);
+      const readout = document.getElementById('hook-readout');
+      if (readout) readout.innerHTML = `<span>Press <strong>Play Comparison</strong> to trace walking path vs. diagonal.</span>`;
+    }
+
+    // =========================================================================
+    // PART 1: RULER POSTULATE & SEGMENT ADDITION
+    // =========================================================================
+    let rulerA = -3;
+    let rulerB = 5;
+    let showCongruenceCD = false;
+    let rulerHopHighlight = 0;
+    let rulerHopTimer = null;
+
+    function drawRulerSvg() {
+      const svg = document.getElementById('svg-ruler');
+      if (!svg) return;
+      svg.innerHTML = '';
+
+      const minVal = -7;
+      const maxVal = 8;
+      const leftX = 35;
+      const rightX = 605;
+      const axisY = 105;
+      const mapX = function (v) {
+        return leftX + ((v - minVal) / (maxVal - minVal)) * (rightX - leftX);
+      };
+
+      const lo = Math.min(rulerA, rulerB);
+      const hi = Math.max(rulerA, rulerB);
+      const dist = Math.abs(rulerA - rulerB);
+
+      // Highlight span
+      if (dist > 0) {
+        svg.appendChild(createSvgEl('rect', {
+          x: mapX(lo), y: axisY - 18, width: mapX(hi) - mapX(lo), height: 36,
+          class: 'svg-yellow-band'
+        }));
+      }
+
+      // Main line & arrowheads
+      svg.appendChild(createSvgEl('line', { x1: leftX - 15, y1: axisY, x2: rightX + 15, y2: axisY, class: 'svg-axis' }));
+      svg.appendChild(createSvgEl('polyline', {
+        points: `${leftX - 8},${axisY - 5} ${leftX - 15},${axisY} ${leftX - 8},${axisY + 5}`,
+        fill: 'none', stroke: 'var(--outline)', 'stroke-width': '2'
+      }));
+      svg.appendChild(createSvgEl('polyline', {
+        points: `${rightX + 8},${axisY - 5} ${rightX + 15},${axisY} ${rightX + 8},${axisY + 5}`,
+        fill: 'none', stroke: 'var(--outline)', 'stroke-width': '2'
+      }));
+
+      // Ticks
+      for (let v = minVal + 1; v < maxVal; v++) {
+        const x = mapX(v);
+        svg.appendChild(createSvgEl('line', { x1: x, y1: axisY - 7, x2: x, y2: axisY + 7, class: 'svg-axis' }));
+        const t = createSvgEl('text', { x: x, y: axisY + 26, 'text-anchor': 'middle', class: 'svg-tick-text' });
+        t.textContent = String(v);
+        svg.appendChild(t);
+      }
+
+      // Animated unit hops
+      if (rulerHopHighlight > 0 && dist > 0) {
+        const maxHops = Math.min(rulerHopHighlight, dist);
+        for (let i = 0; i < maxHops; i++) {
+          const x1 = mapX(lo + i);
+          const x2 = mapX(lo + i + 1);
+          const xm = (x1 + x2) / 2;
+          svg.appendChild(createSvgEl('path', {
+            d: `M ${x1} ${axisY - 8} Q ${xm} ${axisY - 32} ${x2} ${axisY - 8}`,
+            fill: 'none', stroke: 'var(--tertiary)', 'stroke-width': '2.5'
+          }));
+        }
+      }
+
+      // Segment bar AB
+      svg.appendChild(createSvgEl('line', {
+        x1: mapX(lo), y1: axisY, x2: mapX(hi), y2: axisY,
+        class: 'svg-seg-blue'
+      }));
+
+      // Distance bracket above
+      const midX = (mapX(lo) + mapX(hi)) / 2;
+      svg.appendChild(createSvgEl('line', { x1: mapX(lo), y1: 42, x2: mapX(hi), y2: 42, class: 'svg-axis' }));
+      svg.appendChild(createSvgEl('line', { x1: mapX(lo), y1: 36, x2: mapX(lo), y2: 48, class: 'svg-axis' }));
+      svg.appendChild(createSvgEl('line', { x1: mapX(hi), y1: 36, x2: mapX(hi), y2: 48, class: 'svg-axis' }));
+
+      const tagRect = createSvgEl('rect', { x: midX - 40, y: 12, width: 80, height: 24, class: 'svg-tag-bg' });
+      svg.appendChild(tagRect);
+      const tagTxt = createSvgEl('text', { x: midX, y: 28, 'text-anchor': 'middle', class: 'svg-tag-text' });
+      tagTxt.textContent = `AB = ${dist}`;
+      svg.appendChild(tagTxt);
+
+      // Tick mark on AB if congruence mode
+      if (showCongruenceCD && dist > 0) {
+        svg.appendChild(createSvgEl('line', { x1: midX, y1: axisY - 10, x2: midX, y2: axisY + 10, class: 'svg-seg-red' }));
+        // Draw CD below from -2 to -2 + dist (clamped visually)
+        const cPos = -2;
+        const dPos = cPos + dist;
+        const cy = 165;
+        const cX = Math.max(leftX, mapX(cPos));
+        const dX = Math.min(rightX, mapX(dPos));
+        const cdMid = (cX + dX) / 2;
+        svg.appendChild(createSvgEl('line', { x1: cX, y1: cy, x2: dX, y2: cy, class: 'svg-seg-main' }));
+        svg.appendChild(createSvgEl('line', { x1: cdMid, y1: cy - 8, x2: cdMid, y2: cy + 8, class: 'svg-seg-red' }));
+        svg.appendChild(createSvgEl('circle', { cx: cX, cy: cy, r: 5, class: 'svg-point-ink' }));
+        svg.appendChild(createSvgEl('circle', { cx: dX, cy: cy, r: 5, class: 'svg-point-ink' }));
+        const ct = createSvgEl('text', { x: cX - 14, y: cy + 4, class: 'svg-label-bold' });
+        ct.textContent = `C`;
+        svg.appendChild(ct);
+        const dt = createSvgEl('text', { x: dX + 10, y: cy + 4, class: 'svg-label-bold' });
+        dt.textContent = `D (${dist} units)`;
+        svg.appendChild(dt);
+      }
+
+      // Points A and B
+      svg.appendChild(createSvgEl('circle', { cx: mapX(rulerA), cy: axisY, r: 7, class: 'svg-point-ink' }));
+      const aLbl = createSvgEl('text', { x: mapX(rulerA), y: axisY - 18, 'text-anchor': 'middle', class: 'svg-label-bold' });
+      aLbl.textContent = `A (${rulerA})`;
+      svg.appendChild(aLbl);
+
+      svg.appendChild(createSvgEl('circle', { cx: mapX(rulerB), cy: axisY, r: 7, class: 'svg-point-blue' }));
+      const bLbl = createSvgEl('text', { x: mapX(rulerB), y: axisY + 42, 'text-anchor': 'middle', class: 'svg-label-blue' });
+      bLbl.textContent = `B (${rulerB})`;
+      svg.appendChild(bLbl);
+
+      // Update readout
+      const distVal = Math.abs(rulerB - rulerA);
+      const aStr = rulerA < 0 ? `(${rulerA})` : String(rulerA);
+      const bStr = rulerB < 0 ? `(${rulerB})` : String(rulerB);
+      const rBox = document.getElementById('ruler-formula-readout');
+      if (rBox) rBox.innerHTML = `<span>AB = |${bStr} − ${aStr}| = |${rulerB - rulerA}| = <strong>${distVal}</strong></span>`;
+      const oCheck = document.getElementById('ruler-order-check');
+      if (oCheck) oCheck.textContent = `Reverse order: |${aStr} − ${bStr}| = |${rulerA - rulerB}| = ${distVal} (always positive!)`;
+      const cStatus = document.getElementById('congruence-live-status');
+      if (cStatus) {
+        cStatus.textContent = showCongruenceCD
+          ? `Tick marks match! Segment AB ≅ Segment CD because AB = CD = ${distVal}.`
+          : `Toggle “Show Congruent Segment CD” to compare matching tick marks.`;
+      }
+    }
+
+    function syncRulerAFromSlider(val) {
+      rulerA = parseInt(val, 10) || 0;
+      const numEl = document.getElementById('ruler-a-num');
+      if (numEl) numEl.value = rulerA;
+      rulerHopHighlight = 0;
+      drawRulerSvg();
+    }
+    function syncRulerAFromNum(val) {
+      const clamped = Math.max(-6, Math.min(7, parseInt(val, 10) || 0));
+      rulerA = clamped;
+      const sEl = document.getElementById('ruler-a-slider');
+      if (sEl) sEl.value = clamped;
+      rulerHopHighlight = 0;
+      drawRulerSvg();
+    }
+    function syncRulerBFromSlider(val) {
+      rulerB = parseInt(val, 10) || 0;
+      const numEl = document.getElementById('ruler-b-num');
+      if (numEl) numEl.value = rulerB;
+      rulerHopHighlight = 0;
+      drawRulerSvg();
+    }
+    function syncRulerBFromNum(val) {
+      const clamped = Math.max(-6, Math.min(7, parseInt(val, 10) || 0));
+      rulerB = clamped;
+      const sEl = document.getElementById('ruler-b-slider');
+      if (sEl) sEl.value = clamped;
+      rulerHopHighlight = 0;
+      drawRulerSvg();
+    }
+    function setRulerPreset(a, b) {
+      rulerA = a;
+      rulerB = b;
+      const aS = document.getElementById('ruler-a-slider');
+      const aN = document.getElementById('ruler-a-num');
+      const bS = document.getElementById('ruler-b-slider');
+      const bN = document.getElementById('ruler-b-num');
+      if (aS) aS.value = a;
+      if (aN) aN.value = a;
+      if (bS) bS.value = b;
+      if (bN) bN.value = b;
+      rulerHopHighlight = 0;
+      drawRulerSvg();
+    }
+    function animateRulerHop() {
+      clearInterval(rulerHopTimer);
+      const dist = Math.abs(rulerA - rulerB);
+      if (dist === 0) return;
+      rulerHopHighlight = 0;
+      drawRulerSvg();
+      rulerHopTimer = setInterval(function () {
+        rulerHopHighlight += 1;
+        drawRulerSvg();
+        if (rulerHopHighlight >= dist) clearInterval(rulerHopTimer);
+      }, 150);
+    }
+    function toggleCongruenceCompare() {
+      showCongruenceCD = !showCongruenceCD;
+      const btn = document.getElementById('btn-cong-toggle');
+      if (btn) btn.classList.toggle('btn-active', showCongruenceCD);
+      drawRulerSvg();
+    }
+
+    // Segment Addition Visual
+    let segAddBVal = 11;
+    let segAddAlgStep = 0;
+
+    function updateSegAddVisual(val) {
+      segAddBVal = Math.max(2, Math.min(19, parseInt(val, 10) || 11));
+      const svg = document.getElementById('svg-segadd');
+      if (!svg) return;
+      svg.innerHTML = '';
+
+      const xA = 45;
+      const xC = 515;
+      const xB = xA + (segAddBVal / 21) * (xC - xA);
+      const yLine = 80;
+
+      // AB blue, BC red
+      svg.appendChild(createSvgEl('line', { x1: xA, y1: yLine, x2: xB, y2: yLine, class: 'svg-seg-blue' }));
+      svg.appendChild(createSvgEl('line', { x1: xB, y1: yLine, x2: xC, y2: yLine, class: 'svg-seg-red' }));
+
+      // Total bracket AC below
+      svg.appendChild(createSvgEl('line', { x1: xA, y1: 122, x2: xC, y2: 122, class: 'svg-axis' }));
+      svg.appendChild(createSvgEl('line', { x1: xA, y1: 115, x2: xA, y2: 129, class: 'svg-axis' }));
+      svg.appendChild(createSvgEl('line', { x1: xC, y1: 115, x2: xC, y2: 129, class: 'svg-axis' }));
+      const acLbl = createSvgEl('text', { x: (xA + xC) / 2, y: 142, 'text-anchor': 'middle', class: 'svg-label-bold' });
+      acLbl.textContent = `AC = ${segAddBVal} + ${21 - segAddBVal} = 21`;
+      svg.appendChild(acLbl);
+
+      // Part labels
+      const abLbl = createSvgEl('text', { x: (xA + xB) / 2, y: 42, 'text-anchor': 'middle', class: 'svg-label-blue' });
+      abLbl.textContent = segAddBVal === 11 ? `AB = 2x + 1 = 11` : `AB = ${segAddBVal}`;
+      svg.appendChild(abLbl);
+
+      const bcLbl = createSvgEl('text', { x: (xB + xC) / 2, y: 42, 'text-anchor': 'middle', class: 'svg-label-red' });
+      bcLbl.textContent = segAddBVal === 11 ? `BC = x + 5 = 10` : `BC = ${21 - segAddBVal}`;
+      svg.appendChild(bcLbl);
+
+      // Points A, B, C
+      svg.appendChild(createSvgEl('circle', { cx: xA, cy: yLine, r: 7, class: 'svg-point-ink' }));
+      svg.appendChild(createSvgEl('circle', { cx: xB, cy: yLine, r: 7, class: 'svg-point-yellow' }));
+      svg.appendChild(createSvgEl('circle', { cx: xC, cy: yLine, r: 7, class: 'svg-point-ink' }));
+
+      const tA = createSvgEl('text', { x: xA, y: yLine + 24, 'text-anchor': 'middle', class: 'svg-label-bold' });
+      tA.textContent = `A`;
+      svg.appendChild(tA);
+      const tB = createSvgEl('text', { x: xB, y: yLine + 24, 'text-anchor': 'middle', class: 'svg-label-bold' });
+      tB.textContent = `B`;
+      svg.appendChild(tB);
+      const tC = createSvgEl('text', { x: xC, y: yLine + 24, 'text-anchor': 'middle', class: 'svg-label-bold' });
+      tC.textContent = `C`;
+      svg.appendChild(tC);
+    }
+
+    function stepSegAddAlgebra() {
+      segAddAlgStep = (segAddAlgStep + 1) > 3 ? 1 : segAddAlgStep + 1;
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById(`seg-step-${i}`);
+        if (!el) continue;
+        el.classList.remove('active', 'done');
+        if (i + 1 === segAddAlgStep) el.classList.add('active');
+        else if (i + 1 < segAddAlgStep) el.classList.add('done');
+      }
+      if (segAddAlgStep === 3) {
+        const sl = document.getElementById('segadd-slider');
+        if (sl) sl.value = 11;
+        updateSegAddVisual(11);
+      }
+    }
+    function resetSegAddAlgebra() {
+      segAddAlgStep = 0;
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById(`seg-step-${i}`);
+        if (el) el.classList.remove('active', 'done');
+      }
+    }
+
+    // =========================================================================
+    // SIMPLEST RADICAL FORM HELPER
+    // =========================================================================
+    function simplifyRadical(n) {
+      if (n <= 0) return { coef: 0, rad: 0, text: `0` };
+      const root = Math.sqrt(n);
+      if (Number.isInteger(root)) return { coef: root, rad: 1, text: String(root) };
+      let bestSq = 1;
+      for (let i = Math.floor(Math.sqrt(n)); i >= 2; i--) {
+        if (n % (i * i) === 0) {
+          bestSq = i;
+          break;
+        }
+      }
+      const inside = n / (bestSq * bestSq);
+      if (bestSq === 1) return { coef: 1, rad: n, text: `√${n}` };
+      return { coef: bestSq, rad: inside, text: `${bestSq}√${inside}`, factorSq: bestSq * bestSq };
+    }
+
+    // =========================================================================
+    // SHARED COORDINATE PLANE HELPER
+    // =========================================================================
+    function drawCoordAxes(svg, xMin, xMax, yMin, yMax, width, height) {
+      const pad = 34;
+      const plotW = width - pad * 2;
+      const plotH = height - pad * 2;
+      const mapX = function (x) { return pad + ((x - xMin) / (xMax - xMin)) * plotW; };
+      const mapY = function (y) { return height - pad - ((y - yMin) / (yMax - yMin)) * plotH; };
+
+      for (let gx = xMin; gx <= xMax; gx++) {
+        svg.appendChild(createSvgEl('line', {
+          x1: mapX(gx), y1: mapY(yMin), x2: mapX(gx), y2: mapY(yMax),
+          class: gx === 0 ? 'svg-axis' : 'svg-grid-line'
+        }));
+        if (gx !== 0 && gx % 2 === 0) {
+          const t = createSvgEl('text', { x: mapX(gx), y: mapY(0) + 15, 'text-anchor': 'middle', class: 'svg-tick-text' });
+          t.textContent = String(gx);
+          svg.appendChild(t);
+        }
+      }
+      for (let gy = yMin; gy <= yMax; gy++) {
+        svg.appendChild(createSvgEl('line', {
+          x1: mapX(xMin), y1: mapY(gy), x2: mapX(xMax), y2: mapY(gy),
+          class: gy === 0 ? 'svg-axis' : 'svg-grid-line'
+        }));
+        if (gy !== 0 && gy % 2 === 0) {
+          const t = createSvgEl('text', { x: mapX(0) - 8, y: mapY(gy) + 4, 'text-anchor': 'end', class: 'svg-tick-text' });
+          t.textContent = String(gy);
+          svg.appendChild(t);
+        }
+      }
+
+      const xLbl = createSvgEl('text', { x: mapX(xMax) + 10, y: mapY(0) + 4, class: 'svg-label-bold' });
+      xLbl.textContent = `x`;
+      svg.appendChild(xLbl);
+      const yLbl = createSvgEl('text', { x: mapX(0) - 10, y: mapY(yMax) - 8, class: 'svg-label-bold' });
+      yLbl.textContent = `y`;
+      svg.appendChild(yLbl);
+
+      return { mapX: mapX, mapY: mapY };
+    }
+
+    // =========================================================================
+    // PART 2: DISTANCE FORMULA EXPLORER
+    // =========================================================================
+    let distState = { x1: -2, y1: 3, x2: 4, y2: -5, step: 4, label: `Example 1 · P(−2,3) to Q(4,−5)` };
+
+    function renderDistanceLab() {
+      const svg = document.getElementById('svg-distance');
+      if (!svg) return;
+      svg.innerHTML = '';
+
+      const x1 = distState.x1, y1 = distState.y1;
+      const x2 = distState.x2, y2 = distState.y2;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dxSq = dx * dx;
+      const dySq = dy * dy;
+      const sumSq = dxSq + dySq;
+      const simp = simplifyRadical(sumSq);
+
+      // Compute comfortable bounds
+      const xMin = Math.min(-6, x1 - 2, x2 - 2);
+      const xMax = Math.max(8, x1 + 2, x2 + 2);
+      const yMin = Math.min(-6, y1 - 2, y2 - 2);
+      const yMax = Math.max(10, y1 + 2, y2 + 2);
+
+      const coords = drawCoordAxes(svg, xMin, xMax, yMin, yMax, 520, 420);
+      const mx = coords.mapX;
+      const my = coords.mapY;
+
+      // Step 2+: Draw right triangle legs meeting at (x2, y1)
+      if (distState.step >= 2 && dx !== 0 && dy !== 0) {
+        svg.appendChild(createSvgEl('line', {
+          x1: mx(x1), y1: my(y1), x2: mx(x2), y2: my(y1),
+          class: 'svg-seg-dashed'
+        }));
+        svg.appendChild(createSvgEl('line', {
+          x1: mx(x2), y1: my(y1), x2: mx(x2), y2: my(y2),
+          class: 'svg-seg-dashed-red'
+        }));
+        // Right angle square at (x2, y1)
+        const sDirX = dx > 0 ? -12 : 12;
+        const sDirY = dy > 0 ? -12 : 12;
+        svg.appendChild(createSvgEl('polyline', {
+          points: `${mx(x2) + sDirX},${my(y1)} ${mx(x2) + sDirX},${my(y1) + sDirY} ${mx(x2)},${my(y1) + sDirY}`,
+          fill: 'none', stroke: 'var(--outline)', 'stroke-width': '2'
+        }));
+
+        const dxLbl = createSvgEl('text', {
+          x: (mx(x1) + mx(x2)) / 2,
+          y: dy > 0 ? my(y1) + 18 : my(y1) - 10,
+          'text-anchor': 'middle', class: 'svg-label-blue'
+        });
+        dxLbl.textContent = `Δx = ${dx}`;
+        svg.appendChild(dxLbl);
+
+        const dyLbl = createSvgEl('text', {
+          x: dx > 0 ? mx(x2) + 8 : mx(x2) - 8,
+          y: (my(y1) + my(y2)) / 2,
+          'text-anchor': dx > 0 ? 'start' : 'end', class: 'svg-label-red'
+        });
+        dyLbl.textContent = `Δy = ${dy}`;
+        svg.appendChild(dyLbl);
+      }
+
+      // Step 1+: Segment d
+      if (distState.step >= 1) {
+        svg.appendChild(createSvgEl('line', {
+          x1: mx(x1), y1: my(y1), x2: mx(x2), y2: my(y2),
+          class: 'svg-seg-main'
+        }));
+      }
+
+      // Step 4: Distance badge at midpoint
+      if (distState.step >= 4) {
+        const midX = (mx(x1) + mx(x2)) / 2;
+        const midY = (my(y1) + my(y2)) / 2;
+        svg.appendChild(createSvgEl('rect', { x: midX - 36, y: midY - 14, width: 72, height: 24, class: 'svg-tag-bg' }));
+        const dTxt = createSvgEl('text', { x: midX, y: midY + 3, 'text-anchor': 'middle', class: 'svg-tag-text' });
+        dTxt.textContent = `d = ${simp.text}`;
+        svg.appendChild(dTxt);
+      }
+
+      // Endpoints
+      svg.appendChild(createSvgEl('circle', { cx: mx(x1), cy: my(y1), r: 6.5, class: 'svg-point-ink' }));
+      const t1 = createSvgEl('text', { x: mx(x1) - 8, y: my(y1) - 10, 'text-anchor': 'end', class: 'svg-label-bold' });
+      t1.textContent = `(${x1}, ${y1})`;
+      svg.appendChild(t1);
+
+      svg.appendChild(createSvgEl('circle', { cx: mx(x2), cy: my(y2), r: 6.5, class: 'svg-point-red' }));
+      const t2 = createSvgEl('text', { x: mx(x2) + 8, y: my(y2) - 10, 'text-anchor': 'start', class: 'svg-label-bold' });
+      t2.textContent = `(${x2}, ${y2})`;
+      svg.appendChild(t2);
+
+      // Update steps text
+      const s1 = document.getElementById('d-step-1-text');
+      const s2 = document.getElementById('d-step-2-text');
+      const s3 = document.getElementById('d-step-3-text');
+      const s4 = document.getElementById('d-step-4-text');
+      if (s1) s1.textContent = `Plot (${x1}, ${y1}) and (${x2}, ${y2}) and connect them.`;
+      if (s2) s2.textContent = `Find legs: Δx = ${x2} − (${x1}) = ${dx}, Δy = ${y2} − (${y1}) = ${dy}.`;
+      if (s3) s3.textContent = `Square & add: (${dx})² + (${dy})² = ${dxSq} + ${dySq} = ${sumSq}.`;
+      if (s4) {
+        if (simp.factorSq) {
+          s4.textContent = `Simplify radical: √${sumSq} = √(${simp.factorSq} · ${simp.rad}) = ${simp.text}.`;
+        } else {
+          s4.textContent = `Take root: √${sumSq} = ${simp.text}.`;
+        }
+      }
+
+      for (let i = 1; i <= 4; i++) {
+        const card = document.getElementById(`d-step-${i}`);
+        if (!card) continue;
+        card.classList.remove('active', 'done');
+        if (i === distState.step) card.classList.add('active');
+        else if (i < distState.step) card.classList.add('done');
+      }
+
+      const exactEl = document.getElementById('dist-exact-val');
+      const decEl = document.getElementById('dist-dec-val');
+      const lblEl = document.getElementById('dist-preset-label');
+      if (exactEl) exactEl.textContent = simp.text;
+      if (decEl) decEl.textContent = Math.sqrt(sumSq).toFixed(2);
+      if (lblEl) lblEl.textContent = distState.label;
+    }
+
+    function sendHookToBoard() {
+      loadTopicToBoard(`Opening Hook: Home (1,1) to Library (4,5)`, `3 blocks east, 4 blocks north. Compare 3 + 4 = 7 walking vs. straight diagonal = 5 blocks.`);
+    }
+
+    function sendRulerToBoard() {
+      loadTopicToBoard(`Postulate 1.6: Ruler Postulate`, `AB = |a - b|. Test moving A and B to verify distance is always >= 0.`);
+    }
+
+    function loadDistancePresetKey(key) {
+      if (key === 'ex1') loadDistancePreset(-2, 3, 4, -5, `Example 1 · P(−2,3) to Q(4,−5)`);
+      else if (key === 'ex2') loadDistancePreset(1, 1, 5, 9, `Example 2 · J(1,1) to K(5,9)`);
+      else if (key === 'tri345') loadDistancePreset(0, 0, 3, 4, `Refresher · 3-4-5 Triangle`);
+    }
+
+    function loadDistancePreset(x1, y1, x2, y2, label) {
+      clearInterval(distAnimTimer);
+      distState = { x1: x1, y1: y1, x2: x2, y2: y2, step: 4, label: label };
+      const ix1 = document.getElementById('dist-x1');
+      const iy1 = document.getElementById('dist-y1');
+      const ix2 = document.getElementById('dist-x2');
+      const iy2 = document.getElementById('dist-y2');
+      if (ix1) ix1.value = x1;
+      if (iy1) iy1.value = y1;
+      if (ix2) ix2.value = x2;
+      if (iy2) iy2.value = y2;
+      renderDistanceLab();
+    }
+
+    function updateDistanceCustom() {
+      clearInterval(distAnimTimer);
+      const ix1 = document.getElementById('dist-x1');
+      const iy1 = document.getElementById('dist-y1');
+      const ix2 = document.getElementById('dist-x2');
+      const iy2 = document.getElementById('dist-y2');
+      distState.x1 = parseInt(ix1 ? ix1.value : 0, 10) || 0;
+      distState.y1 = parseInt(iy1 ? iy1.value : 0, 10) || 0;
+      distState.x2 = parseInt(ix2 ? ix2.value : 0, 10) || 0;
+      distState.y2 = parseInt(iy2 ? iy2.value : 0, 10) || 0;
+      distState.step = 4;
+      distState.label = `Custom · (${distState.x1},${distState.y1}) to (${distState.x2},${distState.y2})`;
+      renderDistanceLab();
+    }
+
+    function playDistanceAnimation() {
+      clearInterval(distAnimTimer);
+      distState.step = 1;
+      renderDistanceLab();
+      distAnimTimer = setInterval(function () {
+        distState.step += 1;
+        renderDistanceLab();
+        if (distState.step >= 4) clearInterval(distAnimTimer);
+      }, 750);
+    }
+    function stepDistanceAnimation() {
+      clearInterval(distAnimTimer);
+      distState.step = distState.step >= 4 ? 1 : distState.step + 1;
+      renderDistanceLab();
+    }
+    function resetDistanceAnimation() {
+      clearInterval(distAnimTimer);
+      distState.step = 1;
+      renderDistanceLab();
+    }
+    function sendDistanceToBoard() {
+      const s = Math.pow(distState.x2 - distState.x1, 2) + Math.pow(distState.y2 - distState.y1, 2);
+      const simp = simplifyRadical(s);
+      loadTopicToBoard(
+        `Distance: (${distState.x1}, ${distState.y1}) to (${distState.x2}, ${distState.y2})`,
+        `Δx = ${distState.x2 - distState.x1}, Δy = ${distState.y2 - distState.y1} → d = √${s} = ${simp.text}`
+      );
+    }
+
+    // =========================================================================
+    // PART 3: MIDPOINT & MISSING ENDPOINT EXPLORER
+    // =========================================================================
+    let midState = { mode: 'midpoint', x1: -4, y1: 2, x2: 6, y2: 8, step: 4 };
+
+    function renderMidpointLab() {
+      const svg = document.getElementById('svg-midpoint');
+      if (!svg) return;
+      svg.innerHTML = '';
+
+      const isEndMode = midState.mode === 'endpoint';
+      let ax = midState.x1, ay = midState.y1;
+      let mxCoord, myCoord, bx, by;
+
+      if (!isEndMode) {
+        bx = midState.x2;
+        by = midState.y2;
+        mxCoord = (ax + bx) / 2;
+        myCoord = (ay + by) / 2;
+      } else {
+        mxCoord = midState.x2;
+        myCoord = midState.y2;
+        const stepX = mxCoord - ax;
+        const stepY = myCoord - ay;
+        bx = mxCoord + stepX;
+        by = myCoord + stepY;
+      }
+
+      const xMin = Math.min(-6, ax - 2, bx - 2, mxCoord - 2);
+      const xMax = Math.max(8, ax + 2, bx + 2, mxCoord + 2);
+      const yMin = Math.min(-6, ay - 2, by - 2, myCoord - 2);
+      const yMax = Math.max(10, ay + 2, by + 2, myCoord + 2);
+
+      const coords = drawCoordAxes(svg, xMin, xMax, yMin, yMax, 520, 420);
+      const mx = coords.mapX;
+      const my = coords.mapY;
+
+      if (!isEndMode) {
+        // Segment AB
+        svg.appendChild(createSvgEl('line', { x1: mx(ax), y1: my(ay), x2: mx(bx), y2: my(by), class: 'svg-seg-main' }));
+
+        // Step 2: x guide lines to midpoint
+        if (midState.step >= 2) {
+          svg.appendChild(createSvgEl('line', { x1: mx(ax), y1: my(ay), x2: mx(mxCoord), y2: my(ay), class: 'svg-seg-dashed' }));
+          svg.appendChild(createSvgEl('line', { x1: mx(bx), y1: my(by), x2: mx(mxCoord), y2: my(by), class: 'svg-seg-dashed' }));
+        }
+        // Step 3: y guide line at x = mxCoord
+        if (midState.step >= 3) {
+          svg.appendChild(createSvgEl('line', { x1: mx(mxCoord), y1: my(ay), x2: mx(mxCoord), y2: my(myCoord), class: 'svg-seg-dashed-red' }));
+          svg.appendChild(createSvgEl('line', { x1: mx(mxCoord), y1: my(by), x2: mx(mxCoord), y2: my(myCoord), class: 'svg-seg-dashed-red' }));
+        }
+
+        // Points A and B
+        svg.appendChild(createSvgEl('circle', { cx: mx(ax), cy: my(ay), r: 6.5, class: 'svg-point-ink' }));
+        const la = createSvgEl('text', { x: mx(ax) - 8, y: my(ay) - 10, 'text-anchor': 'end', class: 'svg-label-bold' });
+        la.textContent = `A(${ax}, ${ay})`;
+        svg.appendChild(la);
+
+        svg.appendChild(createSvgEl('circle', { cx: mx(bx), cy: my(by), r: 6.5, class: 'svg-point-blue' }));
+        const lb = createSvgEl('text', { x: mx(bx) + 8, y: my(by) - 10, 'text-anchor': 'start', class: 'svg-label-bold' });
+        lb.textContent = `B(${bx}, ${by})`;
+        svg.appendChild(lb);
+
+        // Step 4: Midpoint M + tick marks
+        if (midState.step >= 4) {
+          svg.appendChild(createSvgEl('circle', { cx: mx(mxCoord), cy: my(myCoord), r: 7.5, class: 'svg-point-yellow' }));
+          const lm = createSvgEl('text', { x: mx(mxCoord) + 10, y: my(myCoord) + 18, class: 'svg-label-bold' });
+          lm.textContent = `M(${mxCoord}, ${myCoord})`;
+          svg.appendChild(lm);
+        }
+      } else {
+        // Endpoint mode: A -> M -> B
+        const dx = mxCoord - ax;
+        const dy = myCoord - ay;
+
+        if (midState.step >= 2) {
+          // Step 1 vector A -> M
+          svg.appendChild(createSvgEl('line', { x1: mx(ax), y1: my(ay), x2: mx(mxCoord), y2: my(myCoord), class: 'svg-seg-blue' }));
+          svg.appendChild(createSvgEl('line', { x1: mx(ax), y1: my(ay), x2: mx(mxCoord), y2: my(ay), class: 'svg-seg-dashed' }));
+          svg.appendChild(createSvgEl('line', { x1: mx(mxCoord), y1: my(ay), x2: mx(mxCoord), y2: my(myCoord), class: 'svg-seg-dashed' }));
+          const l1 = createSvgEl('text', { x: (mx(ax) + mx(mxCoord)) / 2, y: my(ay) - 8, 'text-anchor': 'middle', class: 'svg-label-blue' });
+          l1.textContent = `${dx >= 0 ? '+' + dx : dx}, ${dy >= 0 ? '+' + dy : dy}`;
+          svg.appendChild(l1);
+        }
+        if (midState.step >= 3) {
+          // Step 2 vector M -> B
+          svg.appendChild(createSvgEl('line', { x1: mx(mxCoord), y1: my(myCoord), x2: mx(bx), y2: my(by), class: 'svg-seg-red' }));
+          svg.appendChild(createSvgEl('line', { x1: mx(mxCoord), y1: my(myCoord), x2: mx(bx), y2: my(myCoord), class: 'svg-seg-dashed-red' }));
+          svg.appendChild(createSvgEl('line', { x1: mx(bx), y1: my(myCoord), x2: mx(bx), y2: my(by), class: 'svg-seg-dashed-red' }));
+          const l2 = createSvgEl('text', { x: (mx(mxCoord) + mx(bx)) / 2, y: my(myCoord) - 8, 'text-anchor': 'middle', class: 'svg-label-red' });
+          l2.textContent = `Same step: ${dx >= 0 ? '+' + dx : dx}, ${dy >= 0 ? '+' + dy : dy}`;
+          svg.appendChild(l2);
+        }
+
+        svg.appendChild(createSvgEl('circle', { cx: mx(ax), cy: my(ay), r: 6.5, class: 'svg-point-ink' }));
+        const la = createSvgEl('text', { x: mx(ax) - 8, y: my(ay) - 10, 'text-anchor': 'end', class: 'svg-label-bold' });
+        la.textContent = `A(${ax}, ${ay})`;
+        svg.appendChild(la);
+
+        svg.appendChild(createSvgEl('circle', { cx: mx(mxCoord), cy: my(myCoord), r: 7, class: 'svg-point-yellow' }));
+        const lm = createSvgEl('text', { x: mx(mxCoord) + 10, y: my(myCoord) - 10, class: 'svg-label-bold' });
+        lm.textContent = `M(${mxCoord}, ${myCoord})`;
+        svg.appendChild(lm);
+
+        if (midState.step >= 4) {
+          svg.appendChild(createSvgEl('circle', { cx: mx(bx), cy: my(by), r: 7, class: 'svg-point-red' }));
+          const lb = createSvgEl('text', { x: mx(bx) + 8, y: my(by) + 18, class: 'svg-label-red' });
+          lb.textContent = `B(${bx}, ${by})`;
+          svg.appendChild(lb);
+        }
+      }
+
+      // Update step text
+      const m1 = document.getElementById('m-step-1-text');
+      const m2 = document.getElementById('m-step-2-text');
+      const m3 = document.getElementById('m-step-3-text');
+      const m4 = document.getElementById('m-step-4-text');
+      const rLbl = document.getElementById('mid-result-label');
+      const rVal = document.getElementById('mid-result-val');
+
+      if (!isEndMode) {
+        if (m1) m1.textContent = `Plot A(${ax}, ${ay}) and B(${bx}, ${by}).`;
+        if (m2) m2.textContent = `Average x: (${ax} + ${bx}) ÷ 2 = ${mxCoord}.`;
+        if (m3) m3.textContent = `Average y: (${ay} + ${by}) ÷ 2 = ${myCoord}.`;
+        if (m4) m4.textContent = `Midpoint M = (${mxCoord}, ${myCoord}). Check: AM = MB.`;
+        if (rLbl) rLbl.textContent = `Calculated Midpoint M`;
+        if (rVal) rVal.textContent = `(${mxCoord}, ${myCoord})`;
+      } else {
+        const dx = mxCoord - ax;
+        const dy = myCoord - ay;
+        if (m1) m1.textContent = `Start at A(${ax}, ${ay}) and midpoint M(${mxCoord}, ${myCoord}).`;
+        if (m2) m2.textContent = `Step from A to M: Δx = ${dx}, Δy = ${dy}.`;
+        if (m3) m3.textContent = `Repeat step from M: x = ${mxCoord} + (${dx}), y = ${myCoord} + (${dy}).`;
+        if (m4) m4.textContent = `Missing Endpoint B = (${bx}, ${by}).`;
+        if (rLbl) rLbl.textContent = `Missing Endpoint B`;
+        if (rVal) rVal.textContent = `(${bx}, ${by})`;
+      }
+
+      for (let i = 1; i <= 4; i++) {
+        const card = document.getElementById(`m-step-${i}`);
+        if (!card) continue;
+        card.classList.remove('active', 'done');
+        if (i === midState.step) card.classList.add('active');
+        else if (i < midState.step) card.classList.add('done');
+      }
+    }
+
+    function setMidpointMode(mode) {
+      clearInterval(midAnimTimer);
+      midState.mode = mode;
+      const bMid = document.getElementById('btn-mid-mode-mid');
+      const bEnd = document.getElementById('btn-mid-mode-end');
+      const lx2 = document.getElementById('mid-label-x2');
+      const ly2 = document.getElementById('mid-label-y2');
+      if (bMid) bMid.classList.toggle('btn-primary', mode === 'midpoint');
+      if (bEnd) bEnd.classList.toggle('btn-primary', mode === 'endpoint');
+      if (mode === 'midpoint') {
+        if (lx2) lx2.textContent = `Point B (x₂)`;
+        if (ly2) ly2.textContent = `Point B (y₂)`;
+        loadMidpointPreset('midpoint', -4, 2, 6, 8);
+      } else {
+        if (lx2) lx2.textContent = `Midpoint M (x)`;
+        if (ly2) ly2.textContent = `Midpoint M (y)`;
+        loadMidpointPreset('endpoint', 1, 4, 3, -1);
+      }
+    }
+
+    function loadMidpointPreset(mode, x1, y1, x2, y2) {
+      clearInterval(midAnimTimer);
+      midState = { mode: mode, x1: x1, y1: y1, x2: x2, y2: y2, step: 4 };
+      const bMid = document.getElementById('btn-mid-mode-mid');
+      const bEnd = document.getElementById('btn-mid-mode-end');
+      const lx2 = document.getElementById('mid-label-x2');
+      const ly2 = document.getElementById('mid-label-y2');
+      if (bMid) bMid.classList.toggle('btn-primary', mode === 'midpoint');
+      if (bEnd) bEnd.classList.toggle('btn-primary', mode === 'endpoint');
+      if (lx2) lx2.textContent = mode === 'midpoint' ? `Point B (x₂)` : `Midpoint M (x)`;
+      if (ly2) ly2.textContent = mode === 'midpoint' ? `Point B (y₂)` : `Midpoint M (y)`;
+
+      const ix1 = document.getElementById('mid-x1');
+      const iy1 = document.getElementById('mid-y1');
+      const ix2 = document.getElementById('mid-x2');
+      const iy2 = document.getElementById('mid-y2');
+      if (ix1) ix1.value = x1;
+      if (iy1) iy1.value = y1;
+      if (ix2) ix2.value = x2;
+      if (iy2) iy2.value = y2;
+      renderMidpointLab();
+    }
+
+    function updateMidpointCustom() {
+      clearInterval(midAnimTimer);
+      const ix1 = document.getElementById('mid-x1');
+      const iy1 = document.getElementById('mid-y1');
+      const ix2 = document.getElementById('mid-x2');
+      const iy2 = document.getElementById('mid-y2');
+      midState.x1 = parseInt(ix1 ? ix1.value : 0, 10) || 0;
+      midState.y1 = parseInt(iy1 ? iy1.value : 0, 10) || 0;
+      midState.x2 = parseInt(ix2 ? ix2.value : 0, 10) || 0;
+      midState.y2 = parseInt(iy2 ? iy2.value : 0, 10) || 0;
+      midState.step = 4;
+      renderMidpointLab();
+    }
+
+    function playMidpointAnimation() {
+      clearInterval(midAnimTimer);
+      midState.step = 1;
+      renderMidpointLab();
+      midAnimTimer = setInterval(function () {
+        midState.step += 1;
+        renderMidpointLab();
+        if (midState.step >= 4) clearInterval(midAnimTimer);
+      }, 750);
+    }
+
+    function sendMidpointToBoard() {
+      if (midState.mode === 'midpoint') {
+        const mx = (midState.x1 + midState.x2) / 2;
+        const my = (midState.y1 + midState.y2) / 2;
+        loadTopicToBoard(
+          `Midpoint: A(${midState.x1},${midState.y1}) & B(${midState.x2},${midState.y2})`,
+          `Average coordinates: ((${midState.x1}+${midState.x2})/2, (${midState.y1}+${midState.y2})/2) = (${mx}, ${my})`
+        );
+      } else {
+        const bx = 2 * midState.x2 - midState.x1;
+        const by = 2 * midState.y2 - midState.y1;
+        loadTopicToBoard(
+          `Missing Endpoint: A(${midState.x1},${midState.y1}), M(${midState.x2},${midState.y2})`,
+          `Step A→M: (${midState.x2 - midState.x1}, ${midState.y2 - midState.y1}) → B = (${bx}, ${by})`
+        );
+      }
+    }
+
+    // =========================================================================
+    // PART 4: CLASSROOM PRACTICE QUESTIONS 1-10
+    // =========================================================================
+    const PRACTICE_QUESTIONS = [
+      {
+        id: `q1`,
+        num: `1`,
+        category: `numline`,
+        type: `Foundational`,
+        prompt: `Use the number line (A = −5, B = −1, C = 2, D = 6). Find each length: 1) AB  2) BD  3) AD`,
+        steps: [
+          `a. AB = |−1 − (−5)| = |4| = 4.`,
+          `b. BD = |6 − (−1)| = 7.`,
+          `c. AD = |6 − (−5)| = 11. Check with Segment Addition: AB + BC + CD = 4 + 3 + 4 = 11.`
+        ],
+        answer: `a. 4   b. 7   c. 11`,
+        diagramType: `numline-abcd`
+      },
+      {
+        id: `q2`,
+        num: `2`,
+        category: `numline`,
+        type: `Conceptual`,
+        prompt: `Use the same number line (A = −5, B = −1, C = 2, D = 6). 1) Find the midpoint of AC.  2) Find the midpoint of BD.  3) Name two pairs of congruent segments.`,
+        steps: [
+          `a. Average the coordinates of A and C: (−5 + 2) ÷ 2 = −1.5.`,
+          `b. Average B and D: (−1 + 6) ÷ 2 = 2.5.`,
+          `c. AB = |−1 − (−5)| = 4 and CD = |6 − 2| = 4, so AB ≅ CD. Also AC = 7 and BD = 7, so AC ≅ BD.`
+        ],
+        answer: `a. −1.5   b. 2.5   c. AB ≅ CD, AC ≅ BD`,
+        diagramType: `numline-abcd`
+      },
+      {
+        id: `q3`,
+        num: `3`,
+        category: `coord`,
+        type: `Procedural`,
+        prompt: `Points (2, 3) and (8, 11). Find: 1) the distance between them, and 2) the midpoint of the segment joining them.`,
+        steps: [
+          `a. Changes: Δx = 8 − 2 = 6 and Δy = 11 − 3 = 8. Distance = √(6² + 8²) = √100 = 10.`,
+          `b. Average each coordinate: ((2 + 8)/2, (3 + 11)/2) = (5, 7).`
+        ],
+        answer: `a. 10   b. (5, 7)`,
+        diagramType: `coord-q3`
+      },
+      {
+        id: `q4`,
+        num: `4`,
+        category: `coord`,
+        type: `Reasoning`,
+        prompt: `Triangle ABC has vertices A(0, 0), B(4, 0), and C(2, 5). Is it isosceles? Show the three side lengths.`,
+        steps: [
+          `AB is horizontal: AB = |4 − 0| = 4.`,
+          `AC = √((2 − 0)² + (5 − 0)²) = √(4 + 25) = √29.`,
+          `BC = √((2 − 4)² + (5 − 0)²) = √(4 + 25) = √29.`,
+          `Two sides are equal (AC = BC), so the triangle is isosceles.`
+        ],
+        answer: `Yes. AC = BC = √29, AB = 4`,
+        diagramType: `coord-q4`
+      },
+      {
+        id: `q5`,
+        num: `5`,
+        category: `coord`,
+        type: `Procedural`,
+        prompt: `Find the distance between (−2, −1) and (4, 2). Write the answer in simplest radical form.`,
+        steps: [
+          `Changes: Δx = 4 − (−2) = 6 and Δy = 2 − (−1) = 3.`,
+          `Distance = √(6² + 3²) = √(36 + 9) = √45.`,
+          `Pull out the perfect square: √45 = √(9 · 5) = 3√5 (about 6.7).`
+        ],
+        answer: `3√5 (about 6.7)`,
+        diagramType: `coord-q5`
+      },
+      {
+        id: `q6`,
+        num: `6`,
+        category: `coord`,
+        type: `Application`,
+        prompt: `M(−1, 2) is the midpoint of AB, and A has coordinates (3, 5). Find the coordinates of B.`,
+        steps: [
+          `From A to M: x changes by −1 − 3 = −4 and y changes by 2 − 5 = −3.`,
+          `Take the same step again from M: x = −1 − 4 = −5 and y = 2 − 3 = −1.`,
+          `Check: the midpoint of (3, 5) and (−5, −1) is (−1, 2). ✓`
+        ],
+        answer: `B = (−5, −1)`,
+        diagramType: `coord-q6`
+      },
+      {
+        id: `q7`,
+        num: `7`,
+        category: `algebra`,
+        type: `Multi-Step`,
+        prompt: `M is the midpoint of AB. AM = 3x + 4 and MB = 5x − 6. Find x, then find AB.`,
+        steps: [
+          `A midpoint splits the segment into equal parts: AM = MB.`,
+          `3x + 4 = 5x − 6, so 10 = 2x and x = 5.`,
+          `AM = 3(5) + 4 = 19, so MB = 19 too.`,
+          `Segment Addition: AB = AM + MB = 19 + 19 = 38.`
+        ],
+        answer: `x = 5   AB = 38`,
+        diagramType: `seg-q7`
+      },
+      {
+        id: `q8`,
+        num: `8`,
+        category: `algebra`,
+        type: `Error Analysis`,
+        prompt: `Sam found the distance between (1, 2) and (4, 6) like this: d = √(3 + 4) = √7. a) What did Sam do wrong?  b) What is the correct distance?`,
+        steps: [
+          `a. Sam forgot to square the changes. The legs are 3 and 4, but the formula needs 3² and 4².`,
+          `b. d = √(3² + 4²) = √(9 + 16) = √25 = 5.`,
+          `Check: A 3-4-5 right triangle sits under the segment, so the hypotenuse is 5.`
+        ],
+        answer: `Sam did not square; correct distance = 5`,
+        diagramType: `coord-q8`
+      },
+      {
+        id: `q9`,
+        num: `9`,
+        category: `challenge`,
+        type: `Application`,
+        prompt: `On a map, the school is at (−3, 2) and the library is at (5, −4). Each unit is 1 mile. 1) How far apart are they in a straight line?  2) Two friends meet halfway. Where do they meet?`,
+        steps: [
+          `a. Δx = 8 and Δy = −6, so distance = √(8² + 6²) = √(64 + 36) = √100 = 10 miles.`,
+          `b. Midpoint = ((−3 + 5)/2, (2 + (−4))/2) = (1, −1).`
+        ],
+        answer: `a. 10 miles   b. (1, −1)`,
+        diagramType: `coord-q9`
+      },
+      {
+        id: `q10`,
+        num: `10`,
+        category: `challenge`,
+        type: `Challenge`,
+        prompt: `Find every point on the x-axis that is exactly 5 units from the point (1, 3).`,
+        steps: [
+          `A point on the x-axis looks like (x, 0).`,
+          `Distance to (1, 3): √((x − 1)² + (0 − 3)²) = 5, so (x − 1)² + 9 = 25.`,
+          `(x − 1)² = 16, so x − 1 = 4 or x − 1 = −4.`,
+          `x = 5 or x = −3.`
+        ],
+        answer: `(5, 0) and (−3, 0)`,
+        diagramType: `coord-q10`
+      }
+    ];
+
+    function buildQuestionDiagram(q, revealedCount) {
+      const svg = createSvgEl('svg', { viewBox: '0 0 380 230', role: 'img', 'aria-label': `Diagram for Question ${q.num}` });
+      const showSolutionMarks = revealedCount >= q.steps.length;
+
+      if (q.diagramType === 'numline-abcd') {
+        const y = 115;
+        const mapX = function (v) { return 30 + ((v - (-6)) / 13) * 320; };
+        svg.appendChild(createSvgEl('line', { x1: 18, y1: y, x2: 362, y2: y, class: 'svg-axis' }));
+        for (let v = -6; v <= 7; v++) {
+          svg.appendChild(createSvgEl('line', { x1: mapX(v), y1: y - 6, x2: mapX(v), y2: y + 6, class: 'svg-axis' }));
+          const t = createSvgEl('text', { x: mapX(v), y: y + 22, 'text-anchor': 'middle', class: 'svg-tick-text' });
+          t.textContent = String(v);
+          svg.appendChild(t);
+        }
+        const pts = [{ l: `A`, v: -5 }, { l: `B`, v: -1 }, { l: `C`, v: 2 }, { l: `D`, v: 6 }];
+        pts.forEach(function (p) {
+          svg.appendChild(createSvgEl('circle', { cx: mapX(p.v), cy: y, r: 6, class: 'svg-point-ink' }));
+          const t = createSvgEl('text', { x: mapX(p.v), y: y - 14, 'text-anchor': 'middle', class: 'svg-label-bold' });
+          t.textContent = p.l;
+          svg.appendChild(t);
+        });
+        if (showSolutionMarks && q.id === 'q2') {
+          svg.appendChild(createSvgEl('circle', { cx: mapX(-1.5), cy: y, r: 5, class: 'svg-point-yellow' }));
+          svg.appendChild(createSvgEl('circle', { cx: mapX(2.5), cy: y, r: 5, class: 'svg-point-blue' }));
+        }
+      } else if (q.diagramType === 'seg-q7') {
+        const y = 115;
+        svg.appendChild(createSvgEl('line', { x1: 45, y1: y, x2: 335, y2: y, class: 'svg-seg-main' }));
+        svg.appendChild(createSvgEl('line', { x1: 117, y1: y - 8, x2: 117, y2: y + 8, class: 'svg-seg-red' }));
+        svg.appendChild(createSvgEl('line', { x1: 262, y1: y - 8, x2: 262, y2: y + 8, class: 'svg-seg-red' }));
+        svg.appendChild(createSvgEl('circle', { cx: 45, cy: y, r: 6.5, class: 'svg-point-ink' }));
+        svg.appendChild(createSvgEl('circle', { cx: 190, cy: y, r: 6.5, class: 'svg-point-yellow' }));
+        svg.appendChild(createSvgEl('circle', { cx: 335, cy: y, r: 6.5, class: 'svg-point-ink' }));
+        const labels = [{ x: 45, t: `A` }, { x: 190, t: `M` }, { x: 335, t: `B` }];
+        labels.forEach(function (item) {
+          const tx = createSvgEl('text', { x: item.x, y: y + 26, 'text-anchor': 'middle', class: 'svg-label-bold' });
+          tx.textContent = item.t;
+          svg.appendChild(tx);
+        });
+        const l1 = createSvgEl('text', { x: 117, y: y - 18, 'text-anchor': 'middle', class: 'svg-label-blue' });
+        l1.textContent = showSolutionMarks ? `3x + 4 = 19` : `3x + 4`;
+        svg.appendChild(l1);
+        const l2 = createSvgEl('text', { x: 262, y: y - 18, 'text-anchor': 'middle', class: 'svg-label-red' });
+        l2.textContent = showSolutionMarks ? `5x − 6 = 19` : `5x − 6`;
+        svg.appendChild(l2);
+      } else if (q.diagramType === 'coord-q3') {
+        const c = drawCoordAxes(svg, 0, 10, 0, 12, 380, 230);
+        svg.appendChild(createSvgEl('line', { x1: c.mapX(2), y1: c.mapY(3), x2: c.mapX(8), y2: c.mapY(11), class: 'svg-seg-main' }));
+        svg.appendChild(createSvgEl('circle', { cx: c.mapX(2), cy: c.mapY(3), r: 5.5, class: 'svg-point-ink' }));
+        svg.appendChild(createSvgEl('circle', { cx: c.mapX(8), cy: c.mapY(11), r: 5.5, class: 'svg-point-blue' }));
+        if (showSolutionMarks) {
+          svg.appendChild(createSvgEl('circle', { cx: c.mapX(5), cy: c.mapY(7), r: 6, class: 'svg-point-yellow' }));
+          const m = createSvgEl('text', { x: c.mapX(5) + 8, y: c.mapY(7) + 4, class: 'svg-label-bold' });
+          m.textContent = `M(5,7)`;
+          svg.appendChild(m);
+        }
+      } else if (q.diagramType === 'coord-q4') {
+        const c = drawCoordAxes(svg, -1, 5, -1, 6, 380, 230);
+        svg.appendChild(createSvgEl('polygon', {
+          points: `${c.mapX(0)},${c.mapY(0)} ${c.mapX(4)},${c.mapY(0)} ${c.mapX(2)},${c.mapY(5)}`,
+          fill: 'var(--primary-container)', 'fill-opacity': '0.25', stroke: 'var(--on-surface)', 'stroke-width': '3'
+        }));
+        const pts = [{ x: 0, y: 0, t: `A(0,0)` }, { x: 4, y: 0, t: `B(4,0)` }, { x: 2, y: 5, t: `C(2,5)` }];
+        pts.forEach(function (p) {
+          svg.appendChild(createSvgEl('circle', { cx: c.mapX(p.x), cy: c.mapY(p.y), r: 5, class: 'svg-point-ink' }));
+          const lbl = createSvgEl('text', { x: c.mapX(p.x) + 6, y: c.mapY(p.y) - 6, class: 'svg-label-bold' });
+          lbl.textContent = p.t;
+          svg.appendChild(lbl);
+        });
+      } else if (q.diagramType === 'coord-q5') {
+        const c = drawCoordAxes(svg, -4, 6, -3, 4, 380, 230);
+        svg.appendChild(createSvgEl('line', { x1: c.mapX(-2), y1: c.mapY(-1), x2: c.mapX(4), y2: c.mapY(2), class: 'svg-seg-main' }));
+        if (revealedCount >= 1) {
+          svg.appendChild(createSvgEl('line', { x1: c.mapX(-2), y1: c.mapY(-1), x2: c.mapX(4), y2: c.mapY(-1), class: 'svg-seg-dashed' }));
+          svg.appendChild(createSvgEl('line', { x1: c.mapX(4), y1: c.mapY(-1), x2: c.mapX(4), y2: c.mapY(2), class: 'svg-seg-dashed-red' }));
+        }
+        svg.appendChild(createSvgEl('circle', { cx: c.mapX(-2), cy: c.mapY(-1), r: 5.5, class: 'svg-point-ink' }));
+        svg.appendChild(createSvgEl('circle', { cx: c.mapX(4), cy: c.mapY(2), r: 5.5, class: 'svg-point-red' }));
+      } else if (q.diagramType === 'coord-q6') {
+        const c = drawCoordAxes(svg, -6, 5, -3, 6, 380, 230);
+        svg.appendChild(createSvgEl('line', { x1: c.mapX(3), y1: c.mapY(5), x2: c.mapX(-1), y2: c.mapY(2), class: 'svg-seg-blue' }));
+        if (showSolutionMarks) {
+          svg.appendChild(createSvgEl('line', { x1: c.mapX(-1), y1: c.mapY(2), x2: c.mapX(-5), y2: c.mapY(-1), class: 'svg-seg-red' }));
+          svg.appendChild(createSvgEl('circle', { cx: c.mapX(-5), cy: c.mapY(-1), r: 6, class: 'svg-point-red' }));
+          const lb = createSvgEl('text', { x: c.mapX(-5), y: c.mapY(-1) - 10, class: 'svg-label-red' });
+          lb.textContent = `B(−5,−1)`;
+          svg.appendChild(lb);
+        }
+        svg.appendChild(createSvgEl('circle', { cx: c.mapX(3), cy: c.mapY(5), r: 5.5, class: 'svg-point-ink' }));
+        svg.appendChild(createSvgEl('circle', { cx: c.mapX(-1), cy: c.mapY(2), r: 6, class: 'svg-point-yellow' }));
+      } else if (q.diagramType === 'coord-q8') {
+        const c = drawCoordAxes(svg, 0, 6, 0, 7, 380, 230);
+        svg.appendChild(createSvgEl('line', { x1: c.mapX(1), y1: c.mapY(2), x2: c.mapX(4), y2: c.mapY(6), class: 'svg-seg-main' }));
+        svg.appendChild(createSvgEl('line', { x1: c.mapX(1), y1: c.mapY(2), x2: c.mapX(4), y2: c.mapY(2), class: 'svg-seg-dashed' }));
+        svg.appendChild(createSvgEl('line', { x1: c.mapX(4), y1: c.mapY(2), x2: c.mapX(4), y2: c.mapY(6), class: 'svg-seg-dashed-red' }));
+        svg.appendChild(createSvgEl('circle', { cx: c.mapX(1), cy: c.mapY(2), r: 5.5, class: 'svg-point-ink' }));
+        svg.appendChild(createSvgEl('circle', { cx: c.mapX(4), cy: c.mapY(6), r: 5.5, class: 'svg-point-blue' }));
+      } else if (q.diagramType === 'coord-q9') {
+        const c = drawCoordAxes(svg, -5, 7, -5, 4, 380, 230);
+        svg.appendChild(createSvgEl('line', { x1: c.mapX(-3), y1: c.mapY(2), x2: c.mapX(5), y2: c.mapY(-4), class: 'svg-seg-main' }));
+        svg.appendChild(createSvgEl('circle', { cx: c.mapX(-3), cy: c.mapY(2), r: 6, class: 'svg-point-blue' }));
+        svg.appendChild(createSvgEl('circle', { cx: c.mapX(5), cy: c.mapY(-4), r: 6, class: 'svg-point-red' }));
+        const ls = createSvgEl('text', { x: c.mapX(-3) + 6, y: c.mapY(2) - 8, class: 'svg-label-bold' });
+        ls.textContent = `School (−3,2)`;
+        svg.appendChild(ls);
+        const ll = createSvgEl('text', { x: c.mapX(5) - 6, y: c.mapY(-4) - 8, 'text-anchor': 'end', class: 'svg-label-bold' });
+        ll.textContent = `Library (5,−4)`;
+        svg.appendChild(ll);
+        if (showSolutionMarks) {
+          svg.appendChild(createSvgEl('circle', { cx: c.mapX(1), cy: c.mapY(-1), r: 6, class: 'svg-point-yellow' }));
+          const lm = createSvgEl('text', { x: c.mapX(1) + 8, y: c.mapY(-1) - 6, class: 'svg-label-bold' });
+          lm.textContent = `Meet (1,−1)`;
+          svg.appendChild(lm);
+        }
+      } else if (q.diagramType === 'coord-q10') {
+        const c = drawCoordAxes(svg, -5, 7, -2, 5, 380, 230);
+        svg.appendChild(createSvgEl('circle', { cx: c.mapX(1), cy: c.mapY(3), r: 6, class: 'svg-point-ink' }));
+        const lCenter = createSvgEl('text', { x: c.mapX(1), y: c.mapY(3) - 10, 'text-anchor': 'middle', class: 'svg-label-bold' });
+        lCenter.textContent = `(1, 3)`;
+        svg.appendChild(lCenter);
+        if (showSolutionMarks) {
+          svg.appendChild(createSvgEl('line', { x1: c.mapX(1), y1: c.mapY(3), x2: c.mapX(-3), y2: c.mapY(0), class: 'svg-seg-blue' }));
+          svg.appendChild(createSvgEl('line', { x1: c.mapX(1), y1: c.mapY(3), x2: c.mapX(5), y2: c.mapY(0), class: 'svg-seg-red' }));
+          svg.appendChild(createSvgEl('circle', { cx: c.mapX(-3), cy: c.mapY(0), r: 6, class: 'svg-point-blue' }));
+          svg.appendChild(createSvgEl('circle', { cx: c.mapX(5), cy: c.mapY(0), r: 6, class: 'svg-point-red' }));
+        }
+      }
+      return svg;
+    }
+
+    function renderAllQuestions() {
+      const container = document.getElementById('questions-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      PRACTICE_QUESTIONS.forEach(function (q) {
+        const revealed = appState.questionRevealed[q.id] || 0;
+        const card = document.createElement('article');
+        card.className = `question-card`;
+        card.id = `card-${q.id}`;
+        card.dataset.category = q.category;
+
+        const header = document.createElement('div');
+        header.className = `q-header`;
+        header.innerHTML = `
+          <div class="q-badge-group">
+            <span class="q-number">Question ${q.num}</span>
+            <span class="q-type-tag">${q.type}</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" onclick="sendQuestionToBoard('${q.id}')">Send to Board</button>
+          </div>
+        `;
+        card.appendChild(header);
+
+        const bodyGrid = document.createElement('div');
+        bodyGrid.className = `q-body-grid`;
+
+        const leftCol = document.createElement('div');
+        const promptP = document.createElement('p');
+        promptP.className = `q-prompt`;
+        promptP.textContent = q.prompt;
+        leftCol.appendChild(promptP);
+
+        const ctrlRow = document.createElement('div');
+        ctrlRow.className = `btn-row`;
+        ctrlRow.style.marginBottom = `var(--space-md)`;
+        ctrlRow.innerHTML = `
+          <button type="button" class="btn btn-primary" onclick="revealNextStep('${q.id}')">Reveal Next Step (${revealed}/${q.steps.length})</button>
+          <button type="button" class="btn" onclick="revealAllSteps('${q.id}')">Show All</button>
+          <button type="button" class="btn" onclick="hideAllSteps('${q.id}')">Hide</button>
+        `;
+        leftCol.appendChild(ctrlRow);
+
+        const stepList = document.createElement('ol');
+        stepList.className = `q-steps-list`;
+        q.steps.forEach(function (st, idx) {
+          const li = document.createElement('li');
+          li.className = idx < revealed ? `q-step-item` : `q-step-item is-hidden`;
+          li.innerHTML = `<span class="step-num">${idx + 1}</span><span class="mono">${st}</span>`;
+          stepList.appendChild(li);
+        });
+        leftCol.appendChild(stepList);
+
+        const ansBanner = document.createElement('div');
+        ansBanner.className = revealed >= q.steps.length ? `q-answer-banner` : `q-answer-banner is-hidden`;
+        ansBanner.style.marginTop = `var(--space-md)`;
+        ansBanner.innerHTML = `<span>ANSWER</span><span>${q.answer}</span>`;
+        leftCol.appendChild(ansBanner);
+
+        const rightCol = document.createElement('div');
+        rightCol.className = `svg-stage`;
+        rightCol.appendChild(buildQuestionDiagram(q, revealed));
+
+        bodyGrid.appendChild(leftCol);
+        bodyGrid.appendChild(rightCol);
+        card.appendChild(bodyGrid);
+        container.appendChild(card);
+      });
+    }
+
+    function revealNextStep(qId) {
+      const q = PRACTICE_QUESTIONS.find(function (item) { return item.id === qId; });
+      if (!q) return;
+      const cur = appState.questionRevealed[qId] || 0;
+      appState.questionRevealed[qId] = Math.min(q.steps.length, cur + 1);
+      renderAllQuestions();
+      persistState();
+    }
+
+    function revealAllSteps(qId) {
+      const q = PRACTICE_QUESTIONS.find(function (item) { return item.id === qId; });
+      if (!q) return;
+      appState.questionRevealed[qId] = q.steps.length;
+      renderAllQuestions();
+      persistState();
+    }
+
+    function hideAllSteps(qId) {
+      appState.questionRevealed[qId] = 0;
+      renderAllQuestions();
+      persistState();
+    }
+
+    function filterQuestions(cat) {
+      const ids = ['all', 'numline', 'coord', 'algebra', 'challenge'];
+      ids.forEach(function (id) {
+        const btn = document.getElementById(`filter-${id}`);
+        if (btn) btn.classList.toggle('btn-primary', id === cat);
+      });
+      PRACTICE_QUESTIONS.forEach(function (q) {
+        const card = document.getElementById(`card-${q.id}`);
+        if (!card) return;
+        if (cat === 'all' || q.category === cat) card.classList.remove('hidden-by-filter');
+        else card.classList.add('hidden-by-filter');
+      });
+    }
+
+    function sendQuestionToBoard(qId) {
+      const q = PRACTICE_QUESTIONS.find(function (item) { return item.id === qId; });
+      if (!q) return;
+      loadTopicToBoard(`Question ${q.num} (${q.type})`, q.prompt);
+    }
+
+    // =========================================================================
+    // TEACHER WORKSPACE (SPLIT/OVERLAY BOARD + NOTES)
+    // =========================================================================
+    function applyWorkspaceMode() {
+      const shell = document.getElementById('lesson-shell');
+      const ws = document.getElementById('teacher-workspace');
+      const fab = document.getElementById('workspace-fab');
+      const topBtn = document.getElementById('btn-toggle-split');
+      const modeSwitch = document.getElementById('btn-mode-switch');
+      if (!shell || !ws) return;
+
+      shell.classList.remove('workspace-split');
+      ws.classList.remove('overlay-open');
+
+      if (appState.workspaceMode === 'split') {
+        shell.classList.add('workspace-split');
+        if (fab) fab.classList.add('is-hidden');
+        if (topBtn) topBtn.textContent = `Close Board`;
+        if (modeSwitch) modeSwitch.textContent = `Overlay View`;
+      } else if (appState.workspaceMode === 'overlay') {
+        ws.classList.add('overlay-open');
+        if (fab) fab.classList.add('is-hidden');
+        if (topBtn) topBtn.textContent = `Close Board`;
+        if (modeSwitch) modeSwitch.textContent = `Split View`;
+      } else {
+        if (fab) fab.classList.remove('is-hidden');
+        if (topBtn) topBtn.textContent = `Teacher Board`;
+      }
+
+      setTimeout(resizeBoardCanvas, 40);
+    }
+
+    function toggleWorkspaceMode(target) {
+      if (appState.workspaceMode === 'closed') {
+        appState.workspaceMode = target || 'split';
+      } else {
+        appState.workspaceMode = 'closed';
+      }
+      applyWorkspaceMode();
+      persistState();
+    }
+
+    function toggleWorkspaceLayout() {
+      appState.workspaceMode = appState.workspaceMode === 'split' ? 'overlay' : 'split';
+      applyWorkspaceMode();
+      persistState();
+    }
+
+    function closeWorkspace() {
+      appState.workspaceMode = 'closed';
+      applyWorkspaceMode();
+      persistState();
+    }
+
+    function loadTopicToBoard(title, hintText) {
+      appState.contextTitle = title;
+      appState.contextHint = hintText || '';
+      const ctxLabel = document.getElementById('ws-context-label');
+      if (ctxLabel) ctxLabel.textContent = title;
+
+      const notesEl = document.getElementById('teacher-notes-input');
+      if (notesEl && hintText) {
+        const prefix = `[${title}]\n${hintText}`;
+        if (!notesEl.value.includes(title)) {
+          notesEl.value = notesEl.value.trim() ? `${notesEl.value.trim()}\n\n${prefix}\n` : `${prefix}\n`;
+          appState.notesText = notesEl.value;
+        }
+      }
+
+      if (appState.workspaceMode === 'closed') {
+        appState.workspaceMode = 'split';
+        applyWorkspaceMode();
+      }
+      persistState();
+    }
+
+    function clearContextBanner() {
+      appState.contextTitle = `Free Chalkboard · Lesson 1.2`;
+      appState.contextHint = ``;
+      const ctxLabel = document.getElementById('ws-context-label');
+      if (ctxLabel) ctxLabel.textContent = appState.contextTitle;
+      persistState();
+    }
+
+    function handleNotesInput(val) {
+      appState.notesText = val;
+      persistState();
+    }
+
+    function exportTeacherNotes() {
+      const content = `ABUGIDA LEARNING — LESSON 1.2: DISTANCE AND MIDPOINT\nTEACHER NOTES\n=====================================================\n\nTopic: ${appState.contextTitle}\n\n${appState.notesText || '(No typed notes recorded)'}\n`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'lesson_1_2_teacher_notes.txt'
+        });
+      }
+    }
+
+    // =========================================================================
+    // TEACHER SKETCHPAD CANVAS (VECTOR STROKES STORED IN APPSTATE)
+    // =========================================================================
+    function getBoardColorHex(key) {
+      if (key === 'blue') return getCssToken('--tertiary');
+      if (key === 'red') return getCssToken('--secondary');
+      if (key === 'gold') return getCssToken('--data-4');
+      if (key === 'eraser') return getCssToken('--surface-white');
+      return getCssToken('--on-surface');
+    }
+
+    function setBoardColor(key) {
+      boardColorKey = key;
+      if (boardTool === 'eraser') setBoardTool('pen');
+      ['ink', 'blue', 'red', 'gold'].forEach(function (k) {
+        const b = document.getElementById(`swatch-${k}`);
+        if (b) b.classList.toggle('active', k === key);
+      });
+    }
+
+    function setBoardTool(tool) {
+      boardTool = tool;
+      ['pen', 'line', 'eraser'].forEach(function (t) {
+        const b = document.getElementById(`tool-${t}`);
+        if (b) b.classList.toggle('btn-active', t === tool);
+      });
+    }
+
+    function cycleBoardGrid() {
+      const order = ['coords', 'lined', 'blank'];
+      const idx = (order.indexOf(appState.boardGrid) + 1) % order.length;
+      appState.boardGrid = order[idx];
+      const btn = document.getElementById('bg-grid-btn');
+      if (btn) {
+        const names = { coords: 'Grid: Coords', lined: 'Grid: Lined', blank: 'Grid: Blank' };
+        btn.textContent = names[appState.boardGrid];
+      }
+      redrawBoardCanvas();
+      persistState();
+    }
+
+    function resizeBoardCanvas() {
+      const wrap = document.getElementById('board-canvas-wrap');
+      const canvas = document.getElementById('teacher-canvas');
+      if (!wrap || !canvas) return;
+      const w = Math.max(300, wrap.clientWidth);
+      const h = Math.max(320, wrap.clientHeight);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      canvasCtx = canvas.getContext('2d');
+      redrawBoardCanvas();
+    }
+
+    function drawBoardBackground(ctx, w, h) {
+      ctx.fillStyle = getCssToken('--surface-white');
+      ctx.fillRect(0, 0, w, h);
+
+      if (appState.boardGrid === 'lined') {
+        ctx.strokeStyle = getCssToken('--outline-variant');
+        ctx.lineWidth = 1;
+        for (let y = 28; y < h; y += 28) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+      } else if (appState.boardGrid === 'coords') {
+        const step = 28;
+        const cx = Math.round(w / 2 / step) * step;
+        const cy = Math.round(h / 2 / step) * step;
+        ctx.strokeStyle = getCssToken('--outline-variant');
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= w; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y <= h; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        ctx.strokeStyle = getCssToken('--on-surface-variant');
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+      }
+    }
+
+    function redrawBoardCanvas() {
+      const canvas = document.getElementById('teacher-canvas');
+      if (!canvas || !canvasCtx) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      drawBoardBackground(canvasCtx, w, h);
+
+      const allStrokes = activeStroke ? appState.strokes.concat([activeStroke]) : appState.strokes;
+      allStrokes.forEach(function (st) {
+        if (!st.points || st.points.length === 0) return;
+        canvasCtx.strokeStyle = st.tool === 'eraser' ? getCssToken('--surface-white') : getBoardColorHex(st.color);
+        canvasCtx.lineWidth = st.tool === 'eraser' ? 18 : (st.width || 3);
+        canvasCtx.lineCap = 'round';
+        canvasCtx.lineJoin = 'round';
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(st.points[0][0] * w, st.points[0][1] * h);
+        for (let i = 1; i < st.points.length; i++) {
+          canvasCtx.lineTo(st.points[i][0] * w, st.points[i][1] * h);
+        }
+        canvasCtx.stroke();
+      });
+    }
+
+    function undoBoardStroke() {
+      if (appState.strokes.length > 0) {
+        appState.strokes.pop();
+        redrawBoardCanvas();
+        persistState();
+      }
+    }
+
+    function clearBoardCanvas(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Confirm Clear?`;
+        setTimeout(function () {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `Clear Board`;
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = `Clear Board`;
+      }
+      appState.strokes = [];
+      redrawBoardCanvas();
+      persistState();
+    }
+
+    function initCanvasEvents() {
+      const canvas = document.getElementById('teacher-canvas');
+      if (!canvas) return;
+
+      const getNormPos = function (evt) {
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (evt.clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (evt.clientY - rect.top) / rect.height));
+        return [Number(x.toFixed(4)), Number(y.toFixed(4))];
+      };
+
+      canvas.addEventListener('pointerdown', function (evt) {
+        canvas.setPointerCapture(evt.pointerId);
+        isDrawing = true;
+        const p = getNormPos(evt);
+        activeStroke = {
+          tool: boardTool,
+          color: boardColorKey,
+          width: boardTool === 'line' ? 3.5 : 3,
+          points: [p, p]
+        };
+        redrawBoardCanvas();
+      });
+
+      canvas.addEventListener('pointermove', function (evt) {
+        if (!isDrawing || !activeStroke) return;
+        const p = getNormPos(evt);
+        if (activeStroke.tool === 'line') {
+          activeStroke.points[1] = p;
+        } else {
+          activeStroke.points.push(p);
+        }
+        redrawBoardCanvas();
+      });
+
+      const endDraw = function () {
+        if (!isDrawing || !activeStroke) return;
+        isDrawing = false;
+        appState.strokes.push(activeStroke);
+        activeStroke = null;
+        redrawBoardCanvas();
+        persistState();
+      };
+      canvas.addEventListener('pointerup', endDraw);
+      canvas.addEventListener('pointercancel', endDraw);
+      window.addEventListener('resize', resizeBoardCanvas);
+    }
+
+    // =========================================================================
+    // INITIALIZATION & STATE RESTORE
+    // =========================================================================
+    function restoreFromState(saved) {
+      if (!saved || typeof saved !== 'object') return;
+      if (Array.isArray(saved.objectives)) {
+        appState.objectives = saved.objectives;
+        saved.objectives.forEach(function (val, idx) {
+          const cb = document.getElementById(`obj-${idx}`);
+          const wrap = document.getElementById(`obj-wrap-${idx}`);
+          if (cb) cb.checked = !!val;
+          if (wrap) wrap.classList.toggle('checked', !!val);
+        });
+      }
+      if (typeof saved.notesText === 'string') {
+        appState.notesText = saved.notesText;
+        const notesEl = document.getElementById('teacher-notes-input');
+        if (notesEl) notesEl.value = saved.notesText;
+      }
+      if (typeof saved.contextTitle === 'string') {
+        appState.contextTitle = saved.contextTitle;
+        const ctxLabel = document.getElementById('ws-context-label');
+        if (ctxLabel) ctxLabel.textContent = saved.contextTitle;
+      }
+      if (typeof saved.boardGrid === 'string') {
+        appState.boardGrid = saved.boardGrid;
+        const btn = document.getElementById('bg-grid-btn');
+        if (btn) {
+          const names = { coords: 'Grid: Coords', lined: 'Grid: Lined', blank: 'Grid: Blank' };
+          btn.textContent = names[appState.boardGrid] || 'Grid: Coords';
+        }
+      }
+      if (Array.isArray(saved.strokes)) {
+        appState.strokes = saved.strokes;
+      }
+      if (saved.questionRevealed && typeof saved.questionRevealed === 'object') {
+        appState.questionRevealed = saved.questionRevealed;
+      }
+      if (typeof saved.workspaceMode === 'string') {
+        appState.workspaceMode = saved.workspaceMode;
+      }
+    }
+
+    async function initLessonApp() {
+      drawHookGrid(0);
+      drawRulerSvg();
+      updateSegAddVisual(11);
+      renderDistanceLab();
+      renderMidpointLab();
+      initCanvasEvents();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) restoreFromState(saved);
+        } catch (e) {
+          // Proceed cleanly with default state
+        }
+      }
+
+      renderAllQuestions();
+      applyWorkspaceMode();
+      resizeBoardCanvas();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initLessonApp);
+  </script>
+<!-- ABUGIDA-BRAND:FOOTER:START -->
+<footer class="ab-footer"><div class="ab-footer-in"><div><span class="ab-brand"><img class="ab-logo" src="../brand/abugida-quill-provisional.png" alt=""><span class="ab-word">Abugida</span><span class="ab-learning">LEARNING</span></span><p><b>ABUGIDA</b> — One School. One Connected System.</p></div><div class="ab-right"><p>learn.abugida.org</p><p><b>Lesson 1.2 · Lesson Notes</b> · Distance and Midpoint</p></div></div><p class="ab-copy">Abugida is a brand of Orbena Federal Services, LLC. © 2026 Orbena Federal Services, LLC. All rights reserved.</p></footer>
+<!-- ABUGIDA-BRAND:FOOTER:END -->
+</body>
+</html>
