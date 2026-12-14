@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10.3 Abugida Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ab-navy: #14213D; --ab-blue: #2457C5; --ab-gold: #E0A526; --ab-paper: #F6F4EE; --ab-white: #FFFFFF;
+    --background: #F6F4EE;
+    --surface-container-low: #FFFFFF;
+    --surface-container: #F3F0E8;
+    --surface-container-high: #ECE8DE;
+    --on-surface: #14213D;
+    --on-surface-variant: #4A5470;
+    --outline: #14213D;
+    --outline-variant: #E3DED2;
+    --primary: #14213D;
+    --secondary: #2457C5;
+    --secondary-container: #EEF3FC;
+    --tertiary: #E0A526;
+    --tertiary-ink: #8A5A06;
+    --tertiary-container: #FBF3DF;
+    --error: #B3261E;
+    --error-container: #FDECEA;
+    --positive: #126B3F;
+    --positive-container: #E4F2EC;
+    --focus: #2457C5;
+    --font-headline: 'Source Serif 4', Georgia, serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --rounded: 10px; --rounded-lg: 16px; --rounded-full: 999px;
+    --shadow-card: 0 1px 2px rgba(20,33,61,.06), 0 8px 24px rgba(20,33,61,.07);
+    --space-xs: .25rem; --space-sm: .5rem; --space-md: 1rem; --space-lg: 1.5rem; --space-xl: 2.5rem;
+    --body-size: clamp(.95rem, .92rem + .15vw, 1.05rem);
+    --label-size: .78rem;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow-x: clip; }
+  body { font-family: var(--font-body); font-size: var(--body-size); line-height: 1.55; color: var(--on-surface); background: var(--background); min-height: 100vh; }
+  button, input { font-family: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* Abugida header bar */
+  .ab-bar { background: var(--ab-navy); color: #fff; }
+  .ab-bar-in { max-width: 1240px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+  .ab-brand { display: flex; align-items: center; gap: 10px; }
+  .ab-brand img { width: 24px; height: auto; filter: brightness(0) invert(1); }
+  .ab-word { display: flex; flex-direction: column; line-height: 1; }
+  .ab-word b { font-family: var(--font-headline); font-size: 20px; font-weight: 700; }
+  .ab-word span { font-size: 9px; font-weight: 600; letter-spacing: .32em; color: var(--ab-gold); margin-top: 3px; }
+  .ab-crumb { font-size: 13px; color: #C9D3E8; }
+
+  .page-grid { max-width: 1240px; margin: 0 auto; padding: var(--space-xl) var(--space-lg) var(--space-lg); display: grid; gap: var(--space-lg); }
+  .page-grid * { min-width: 0; }
+
+  .site-header { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-lg); flex-wrap: wrap; padding-bottom: var(--space-lg); border-bottom: 1.5px solid var(--outline); }
+  .kicker { margin: 0 0 var(--space-xs); color: var(--tertiary-ink); font-size: var(--label-size); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { font-family: var(--font-headline); font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.2rem); line-height: 1.05; letter-spacing: -.02em; margin: 0; color: var(--ab-navy); }
+  .subtitle { margin: var(--space-sm) 0 0; color: var(--secondary); font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem); font-weight: 600; }
+  .lede { margin: var(--space-sm) 0 0; max-width: 62ch; color: var(--on-surface-variant); }
+  .header-controls { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+
+  .panel { background: var(--surface-container-low); border: 1px solid var(--outline-variant); border-radius: var(--rounded-lg); box-shadow: var(--shadow-card); padding: var(--space-lg); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 44px; padding: .55rem 1.1rem; border-radius: var(--rounded-full); border: 1.5px solid var(--outline-variant); background: var(--surface-container-low); color: var(--on-surface); font-weight: 600; font-size: .95rem; cursor: pointer; transition: border-color 120ms, background 120ms; }
+  .btn:hover:not(:disabled) { border-color: var(--secondary); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn.is-primary { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+  .btn.is-primary:hover:not(:disabled) { background: #1C47A6; border-color: #1C47A6; }
+  .btn.is-active { background: var(--secondary-container); border-color: var(--secondary); color: var(--secondary); }
+  .btn svg { flex: none; }
+
+  .top-hud-grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: var(--space-lg); }
+  .level-selector-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); }
+  .level-card { text-align: left; display: flex; flex-direction: column; gap: var(--space-sm); background: var(--surface-container-low); border: 1.5px solid var(--outline-variant); border-radius: var(--rounded-lg); padding: var(--space-md); cursor: pointer; color: inherit; box-shadow: var(--shadow-card); }
+  .level-card:hover { border-color: var(--secondary); }
+  .level-card.is-selected { border-color: var(--secondary); box-shadow: inset 0 4px 0 var(--secondary), var(--shadow-card); }
+  .level-card-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+  .level-tag { font-size: var(--label-size); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--secondary); }
+  .level-badge { font-size: var(--label-size); font-weight: 600; padding: 2px 10px; border-radius: var(--rounded-full); background: var(--surface-container); color: var(--on-surface-variant); }
+  .level-badge.is-done { background: var(--positive-container); color: var(--positive); }
+  .level-title { font-family: var(--font-headline); font-size: 1.2rem; line-height: 1.2; margin: 0; color: var(--ab-navy); }
+  .level-meta { display: flex; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap; font-size: .85rem; color: var(--on-surface-variant); }
+  .level-progress-track { height: 6px; border-radius: 3px; background: var(--surface-container); overflow: hidden; margin-top: auto; }
+  .level-progress-fill { height: 100%; width: 0; background: var(--ab-gold); transition: width 220ms; }
+
+  .telemetry-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); align-content: start; }
+  .stat-tile { background: var(--surface-container); border-radius: var(--rounded); padding: var(--space-sm) var(--space-md); }
+  .stat-label { display: block; font-size: var(--label-size); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--on-surface-variant); }
+  .stat-value { display: block; font-family: var(--font-headline); font-size: 1.6rem; font-weight: 700; color: var(--ab-navy); line-height: 1.2; }
+
+  .game-stage-panel { display: grid; gap: var(--space-md); container-type: inline-size; }
+  .stage-topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+  .stage-status-row, .stage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+  .hud-pill { font-size: .85rem; padding: 4px 12px; border-radius: var(--rounded-full); background: var(--surface-container); color: var(--on-surface-variant); }
+  .hud-pill strong { color: var(--ab-navy); margin-left: 4px; }
+
+  .canvas-shell { position: relative; display: flex; width: 100%; min-height: calc(100cqw * 380 / 960); background: var(--surface-container-low); border: 1px solid var(--outline-variant); border-radius: var(--rounded); overflow: visible; user-select: none; -webkit-user-select: none; }
+  #game-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: var(--rounded); object-fit: contain; background: var(--surface-container-low); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  /* The card sits in the flow over the track; the track grows taller if a card needs more room */
+  .stage-overlay { position: relative; flex: 1; border-radius: var(--rounded); background: rgba(246,244,238,.88); display: flex; align-items: center; justify-content: center; padding: var(--space-md); z-index: 10; }
+  .overlay-card { width: 100%; max-width: 780px; background: var(--surface-container-low); border: 1px solid var(--outline-variant); border-top: 4px solid var(--ab-gold); border-radius: var(--rounded-lg); box-shadow: var(--shadow-card); padding: var(--space-lg); }
+  .overlay-card.is-question { border-top-color: var(--secondary); }
+  .overlay-title { font-family: var(--font-headline); font-size: 1.5rem; margin: 0 0 var(--space-sm); color: var(--ab-navy); line-height: 1.2; }
+  .overlay-body { margin: 0 0 var(--space-md); color: var(--on-surface-variant); }
+  .controls-hint-row { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); font-size: .85rem; color: var(--on-surface-variant); margin-bottom: var(--space-md); }
+  .kbd-chip { display: inline-block; padding: 1px 7px; border: 1px solid var(--outline-variant); border-bottom-width: 2px; border-radius: 6px; background: var(--surface-container); font-weight: 600; color: var(--ab-navy); font-size: .8rem; }
+
+  .gate-q-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-sm); }
+  .gate-tag { font-size: var(--label-size); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--secondary); }
+  .gate-prompt { font-family: var(--font-headline); font-size: clamp(1.15rem, 1.05rem + .5vw, 1.45rem); font-weight: 600; line-height: 1.35; margin: 0 0 var(--space-md); color: var(--ab-navy); }
+  .choices-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+  .choice-btn { -webkit-tap-highlight-color: transparent; display: flex; align-items: center; gap: var(--space-sm); text-align: left; min-height: 52px; padding: .6rem .8rem; border-radius: var(--rounded); border: 1.5px solid var(--outline-variant); background: var(--surface-container-low); color: var(--on-surface); font-size: 1rem; cursor: pointer; }
+  .choice-btn:hover:not(:disabled) { border-color: var(--secondary); background: var(--secondary-container); }
+  .choice-btn:disabled { cursor: default; }
+  .choice-key { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ab-navy); color: #fff; font-weight: 700; font-size: .85rem; }
+  .choice-text { flex: 1; }
+  .choice-mark { flex: none; font-size: .78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+  .choice-btn.is-correct { border-color: var(--positive); background: var(--positive-container); }
+  .choice-btn.is-correct .choice-key { background: var(--positive); }
+  .choice-btn.is-correct .choice-mark { color: var(--positive); }
+  .choice-btn.is-wrong { border-color: var(--error); background: var(--error-container); }
+  .choice-btn.is-wrong .choice-key { background: var(--error); }
+  .choice-btn.is-wrong .choice-mark { color: var(--error); }
+  .gate-feedback { margin-top: var(--space-md); padding: var(--space-md); border-radius: var(--rounded); border-left: 5px solid var(--positive); background: var(--positive-container); }
+  .gate-feedback.is-error { border-left-color: var(--ab-gold); background: var(--tertiary-container); }
+  .gate-feedback-title { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 var(--space-sm); font-weight: 700; color: var(--positive); }
+  .gate-feedback.is-error .gate-feedback-title { color: var(--error); }
+  .gate-feedback-title svg { flex: none; margin-top: 3px; }
+  .fb-label { margin: var(--space-sm) 0 2px; font-size: var(--label-size); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--on-surface-variant); }
+  .fb-solution { margin: 0; white-space: pre-line; color: var(--on-surface); }
+  .fb-review { margin: 0 0 var(--space-md); color: var(--secondary); font-weight: 600; }
+
+  .stage-bottom-controls { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); align-items: center; }
+  .jump-pad-btn { flex: 1 1 260px; min-height: 56px; font-size: 1.05rem; }
+  .runner-group { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+  .group-label { font-size: .85rem; font-weight: 600; color: var(--on-surface-variant); }
+
+  .section-heading-row { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-md); flex-wrap: wrap; margin-bottom: var(--space-md); }
+  h2 { font-family: var(--font-headline); font-size: clamp(1.35rem, 1.15rem + .8vw, 1.8rem); margin: 0; color: var(--ab-navy); line-height: 1.2; }
+  .log-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
+  .log-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-sm) var(--space-md); align-items: start; padding: var(--space-sm) var(--space-md); border: 1px solid var(--outline-variant); border-radius: var(--rounded); background: var(--surface-container-low); }
+  .log-num { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-container); color: var(--ab-navy); font-weight: 700; font-size: .85rem; }
+  .log-q { margin: 0; }
+  .log-a { margin: 2px 0 0; font-size: .88rem; color: var(--on-surface-variant); }
+  .status-chip { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: .8rem; font-weight: 600; padding: 3px 10px; border-radius: var(--rounded-full); background: var(--surface-container); color: var(--on-surface-variant); }
+  .status-chip.is-correct { background: var(--positive-container); color: var(--positive); }
+  .status-chip.is-missed { background: var(--tertiary-container); color: var(--tertiary-ink); }
+
+  .ab-footer { max-width: 1240px; margin: 0 auto; padding: var(--space-lg); border-top: 1px solid var(--outline-variant); color: var(--ab-navy); font-size: .9rem; }
+
+  @media (max-width: 900px) {
+    .top-hud-grid { grid-template-columns: minmax(0, 1fr); }
+    .telemetry-panel { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    .page-grid { padding: var(--space-lg) var(--space-md); gap: var(--space-md); }
+    .panel { padding: var(--space-md); }
+    .level-selector-grid { grid-template-columns: minmax(0, 1fr); }
+    .telemetry-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .choices-grid { grid-template-columns: minmax(0, 1fr); }
+    .log-item { grid-template-columns: auto minmax(0, 1fr); }
+    .log-item .status-chip { grid-column: 2; justify-self: start; }
+    /* On phones the cards sit below the track instead of on top of it */
+    .canvas-shell { display: block; min-height: 0; overflow: visible; border: 0; background: none; }
+    #game-canvas { position: static; height: auto; aspect-ratio: 960 / 380; border: 1px solid var(--outline-variant); border-radius: var(--rounded); }
+    .stage-overlay { position: static; background: none; padding: var(--space-sm) 0 0; }
+    .overlay-card { padding: var(--space-md); }
+    .ab-bar-in { padding: 10px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+
+  /* Portal question: figure + question */
+  .gate-grid { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: var(--space-md); align-items: start; }
+  .gate-diagram-box { background: var(--surface-container); border-radius: var(--rounded); padding: var(--space-sm); }
+  .gate-diagram-box svg { display: block; width: 100%; height: auto; }
+  .gate-diagram-box text, .vocab-svg-wrap text { font-family: var(--font-body); font-weight: 700; }
+
+  /* Reference Lab */
+  .lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
+  .vocab-split { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-md); align-items: start; margin-top: var(--space-sm); }
+  .vocab-svg-wrap { background: var(--surface-container); border-radius: var(--rounded); padding: var(--space-sm); }
+  .vocab-svg-wrap svg { display: block; width: 100%; height: auto; }
+  .vocab-btn-row, .preset-row { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); }
+  .vocab-btn-row .btn, .preset-row .btn { min-height: 38px; padding: .35rem .85rem; font-size: .88rem; }
+  .vocab-def-box { margin-top: var(--space-md); padding: var(--space-md); border-left: 4px solid var(--secondary); background: var(--secondary-container); border-radius: 0 var(--rounded) var(--rounded) 0; }
+  .vocab-def-title { font-family: var(--font-headline); font-size: 1.2rem; margin: 0 0 4px; color: var(--ab-navy); }
+  .vocab-def-text { margin: 0 0 var(--space-sm); }
+  .vocab-mistake { margin: 0; font-size: .9rem; color: var(--tertiary-ink); font-weight: 600; }
+  .sandbox-inputs { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-md); margin: var(--space-sm) 0 var(--space-md); }
+  .field-group { display: grid; gap: 6px; }
+  .field-label { font-size: .85rem; font-weight: 600; color: var(--on-surface-variant); }
+  input[type=range] { width: 100%; accent-color: var(--secondary); min-height: 32px; }
+  input[type=number] { min-height: 44px; padding: .4rem .6rem; border: 1.5px solid var(--outline-variant); border-radius: var(--rounded); font-size: 1rem; color: var(--on-surface); background: #fff; width: 100%; }
+  .formula-readout-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-md); }
+  .formula-tile { background: var(--surface-container); border-radius: var(--rounded); padding: var(--space-sm) var(--space-md); }
+  .formula-tile .stat-label { text-transform: none; letter-spacing: .02em; }
+  .formula-sub { font-size: .82rem; color: var(--on-surface-variant); }
+
+  /* Mastery log table */
+  .mastery-table-wrap { width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th { text-align: left; font-size: var(--label-size); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--on-surface-variant); padding: 8px 10px; border-bottom: 1.5px solid var(--outline); }
+  td { padding: 10px; border-bottom: 1px solid var(--outline-variant); vertical-align: top; }
+  tr.is-mastered td { background: var(--positive-container); }
+  td code { font-family: var(--font-body); font-weight: 600; color: var(--ab-navy); }
+  .log-note { margin: 4px 0 0; color: var(--on-surface-variant); font-size: .92rem; }
+  .answer-hidden { color: var(--on-surface-variant); font-style: italic; font-size: .9rem; }
+  .status-chip.is-mastered { background: var(--positive-container); color: var(--positive); border: 1px solid var(--positive); }
+
+  @media (max-width: 900px) { .lab-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 700px) {
+    .gate-grid, .vocab-split { grid-template-columns: minmax(0, 1fr); }
+    .gate-diagram-box, .vocab-svg-wrap { max-width: 220px; }
+    .formula-readout-grid, .sandbox-inputs { grid-template-columns: minmax(0, 1fr); }
+    table, tbody, tr, td { display: block; }
+    thead { display: none; }
+    tr { border: 1px solid var(--outline-variant); border-radius: var(--rounded); margin-bottom: var(--space-sm); overflow: hidden; }
+    td { border: 0; padding: 4px 12px; }
+    td:first-child { padding-top: 10px; } td:last-child { padding-bottom: 10px; }
+    td::before { content: attr(data-label); display: block; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--on-surface-variant); }
+  }
+</style>
+</head>
+<body>
+<div class="ab-bar"><div class="ab-bar-in">
+  <div class="ab-brand" aria-label="Abugida Learning"><img src="data:image/png;base64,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" alt=""><span class="ab-word"><b>Abugida</b><span>LEARNING</span></span></div>
+  <span class="ab-crumb">Geometry · Unit 10 · Lesson 10.3 · Abugida Game</span>
+</div></div>
+
+<main class="page-grid">
+  <header class="site-header">
+    <div>
+      <p class="kicker">Unit 10 · Lesson 10.3 · Geometry Runner</p>
+      <h1>10.3 Abugida Game</h1>
+      <p class="subtitle">Circle Dash · Chords and Arcs</p>
+      <p class="lede">Dash across the track, leap obstacles and bounce pads, and unlock Circle Portals by solving the Lesson 10.3 Practice Questions. Practice only: not graded, and nothing is saved.</p>
+    </div>
+    <div class="header-controls" role="group" aria-label="Game settings">
+      <button type="button" id="btn-speed" class="btn is-active" onclick="toggleSpeed()">Speed: Slow</button>
+      <button type="button" id="btn-mode" class="btn is-active" onclick="toggleGameMode()">Mode: Practice</button>
+      <button type="button" id="btn-sound" class="btn is-active" onclick="toggleSound()">Sound: On</button>
+    </div>
+  </header>
+
+  <section class="top-hud-grid" aria-label="Level selection and player telemetry">
+    <div class="level-selector-grid" role="group" aria-label="Select game level" id="level-cards"></div>
+    <div class="panel telemetry-panel" aria-label="Scoreboard summary">
+      <div class="stat-tile"><span class="stat-label">Total Score</span><span id="stat-score" class="stat-value">0</span></div>
+      <div class="stat-tile"><span class="stat-label">Mastered</span><span id="stat-mastered" class="stat-value">0 / 10</span></div>
+      <div class="stat-tile"><span class="stat-label">Best Streak</span><span id="stat-streak" class="stat-value">0</span></div>
+      <div class="stat-tile"><span class="stat-label">Attempts</span><span id="stat-attempts" class="stat-value">1</span></div>
+    </div>
+  </section>
+
+  <section class="panel game-stage-panel" aria-label="Circle Dash game stage">
+    <div class="stage-topbar">
+      <div class="stage-status-row">
+        <span class="hud-pill">Level <strong id="hud-level-name"></strong></span>
+        <span class="hud-pill">Progress <strong id="hud-progress">0%</strong></span>
+        <span class="hud-pill">Streak <strong id="hud-streak">0×</strong></span>
+        <span class="hud-pill">Shield <strong id="hud-shield">OFF</strong></span>
+      </div>
+      <div class="stage-actions">
+        <button type="button" id="btn-pause" class="btn" onclick="togglePause()">Pause (P)</button>
+        <button type="button" class="btn" onclick="restartLevel()">Restart Level</button>
+      </div>
+    </div>
+
+    <div class="canvas-shell" id="canvas-shell">
+      <canvas id="game-canvas" width="960" height="380" aria-label="Circle Dash side-scrolling obstacle course"></canvas>
+
+      <div id="overlay-state" class="stage-overlay">
+        <div class="overlay-card" role="region" aria-live="polite" aria-labelledby="overlay-title">
+          <p id="overlay-kicker" class="kicker">Level 01 Ready</p>
+          <h2 id="overlay-title" class="overlay-title"></h2>
+          <p id="overlay-desc" class="overlay-body"></p>
+          <div class="controls-hint-row">
+            <span><span class="kbd-chip">Space</span> / <span class="kbd-chip">↑</span> / <span class="kbd-chip">Click</span> Jump</span>
+            <span><span class="kbd-chip">1–4</span> or <span class="kbd-chip">A–D</span> Answer Portal</span>
+            <span><span class="kbd-chip">P</span> Pause</span>
+          </div>
+          <div class="stage-actions">
+            <button type="button" id="overlay-primary-btn" class="btn is-primary" onclick="handleOverlayAction()">Start Dash</button>
+            <button type="button" id="overlay-secondary-btn" class="btn" onclick="restartFromZero()" hidden>Restart from 0%</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="overlay-gate" class="stage-overlay" hidden>
+        <div class="overlay-card is-question" role="dialog" aria-modal="false" aria-labelledby="gate-question-text">
+          <div class="gate-grid">
+            <div class="gate-diagram-box" id="gate-diagram-box" aria-hidden="true"></div>
+            <div>
+              <div class="gate-q-header">
+                <span id="gate-tag" class="gate-tag"></span>
+                <span id="gate-topic" class="level-badge"></span>
+              </div>
+              <p id="gate-question-text" class="gate-prompt"></p>
+              <div id="gate-choices" class="choices-grid" role="group" aria-label="Answer choices"></div>
+              <div id="gate-feedback" class="gate-feedback" hidden aria-live="polite">
+                <p id="gate-feedback-title" class="gate-feedback-title"></p>
+                <p class="fb-label">Worked solution</p>
+                <p id="gate-feedback-steps" class="fb-solution"></p>
+                <p class="fb-label">Review in the Lesson Notes</p>
+                <p id="gate-review-note" class="fb-review"></p>
+                <button type="button" id="btn-continue-dash" class="btn is-primary" onclick="continueAfterGate()">Continue Dash (Space)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-bottom-controls">
+      <button type="button" id="btn-jump" class="btn is-primary jump-pad-btn" onpointerdown="triggerJumpInput()" onclick="triggerJumpButtonClick()">Jump (Space / Tap Here)</button>
+      <div class="runner-group" role="group" aria-label="Choose runner emblem">
+        <span class="group-label">Runner icon:</span>
+        <button type="button" id="skin-0" class="btn is-active" onclick="setCubeSkin(0)">Square</button>
+        <button type="button" id="skin-1" class="btn" onclick="setCubeSkin(1)">Circle O</button>
+        <button type="button" id="skin-2" class="btn" onclick="setCubeSkin(2)">Pi (π)</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Lesson 10.3 portal challenge mastery tracker">
+    <div class="section-heading-row">
+      <div>
+        <p class="kicker">Lesson 10.3 Mastery Log</p>
+        <h2>All 10 Portal Challenges</h2>
+        <p class="log-note">Each answer appears here only after you play that portal.</p>
+      </div>
+      <button type="button" class="btn" onclick="resetAllProgress(this)">Reset Progress</button>
+    </div>
+    <div class="mastery-table-wrap">
+      <table>
+        <thead><tr><th>Gate</th><th>Topic</th><th>Lesson 10.3 Question</th><th>Answer</th><th>Status</th></tr></thead>
+        <tbody id="mastery-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="ab-footer"><strong>ABUGIDA — One School. One Connected System.</strong></footer>
+
+<script type="application/json" id="practice-data">{
+ "lesson": "10.3",
+ "lessonTitle": "Chords and Arcs",
+ "unit": "Unit 10 · Circles",
+ "subject": "Geometry",
+ "questions": [
+  {
+   "prompt": "In one circle, chord AB ≅ chord CD and m(arc AB) = 72°. Find m(arc CD).",
+   "options": [
+    "36°",
+    "72°",
+    "144°",
+    "288°"
+   ],
+   "correctAnswers": [
+    "B"
+   ],
+   "solution": "Congruent chords have congruent arcs.\nm(arc CD) = 72°",
+   "review": "10.3 Worked Examples · Congruent chords"
+  },
+  {
+   "prompt": "OM is perpendicular to chord AB, and AB = 26. Find AM.",
+   "options": [
+    "13",
+    "26",
+    "52",
+    "6.5"
+   ],
+   "correctAnswers": [
+    "A"
+   ],
+   "solution": "A perpendicular from the center bisects the chord.\nAM = 26 ÷ 2 = 13",
+   "review": "10.3 Worked Examples · Perpendicular bisects the chord"
+  },
+  {
+   "prompt": "r = 10 and a chord is 8 from the center. Find the chord length.",
+   "options": [
+    "6",
+    "8",
+    "12",
+    "16"
+   ],
+   "correctAnswers": [
+    "C"
+   ],
+   "solution": "half² + 8² = 10², so half² = 36 and half = 6.\nChord = 2(6) = 12",
+   "review": "10.3 Worked Examples · Find the chord length"
+  },
+  {
+   "prompt": "r = 17 and a chord is 8 from the center. Find the chord length.",
+   "options": [
+    "15",
+    "25",
+    "30",
+    "34"
+   ],
+   "correctAnswers": [
+    "C"
+   ],
+   "solution": "half² + 8² = 17², so half² = 289 − 64 = 225 and half = 15.\nChord = 2(15) = 30",
+   "review": "10.3 Worked Examples · Find the chord length"
+  },
+  {
+   "prompt": "r = 13 and a chord is 24 long. How far is the chord from the center?",
+   "options": [
+    "5",
+    "10",
+    "12",
+    "11"
+   ],
+   "correctAnswers": [
+    "A"
+   ],
+   "solution": "Half the chord is 12.\nd² + 12² = 13², so d² = 169 − 144 = 25 and d = 5",
+   "review": "10.3 Worked Examples · Working backward"
+  },
+  {
+   "prompt": "A chord of length 16 is 6 from the center. Find the radius.",
+   "options": [
+    "8",
+    "10",
+    "12",
+    "22"
+   ],
+   "correctAnswers": [
+    "B"
+   ],
+   "solution": "Half the chord is 8.\nr² = 8² + 6² = 100, so r = 10",
+   "review": "10.3 Worked Examples · Working backward"
+  },
+  {
+   "prompt": "Chords AB and CD are the same distance from the center. AB = 4x − 2 and CD = 18. Find x.",
+   "options": [
+    "4",
+    "5",
+    "6",
+    "20"
+   ],
+   "correctAnswers": [
+    "B"
+   ],
+   "solution": "Equidistant chords are congruent.\n4x − 2 = 18, so 4x = 20 and x = 5",
+   "review": "10.3 New ideas · Chords and arcs"
+  },
+  {
+   "prompt": "Congruent chords have arcs 2x + 30 and 4x − 10. Find the arc measure.",
+   "options": [
+    "20°",
+    "40°",
+    "70°",
+    "110°"
+   ],
+   "correctAnswers": [
+    "C"
+   ],
+   "solution": "Congruent chords have congruent arcs.\n2x + 30 = 4x − 10, so x = 20.\nArc = 2(20) + 30 = 70°",
+   "review": "10.3 Worked Examples · Congruent chords"
+  },
+  {
+   "prompt": "Which segment from the center always bisects a chord?",
+   "options": [
+    "Any radius",
+    "The segment perpendicular to the chord",
+    "Any segment to an endpoint",
+    "A tangent"
+   ],
+   "correctAnswers": [
+    "B"
+   ],
+   "solution": "Only the perpendicular from the center bisects the chord.",
+   "review": "10.3 New ideas · Chords and arcs"
+  },
+  {
+   "prompt": "In circle O, chord AB is 3 from the center and chord CD is 5 from the center. Which chord is longer?",
+   "options": [
+    "AB",
+    "CD",
+    "They are equal",
+    "Cannot tell"
+   ],
+   "correctAnswers": [
+    "A"
+   ],
+   "solution": "Chords closer to the center are longer.\nAB is closer (3 < 5), so AB is longer.",
+   "review": "10.3 New ideas · Chord Lab"
+  }
+ ]
+}</script>
+<script>
+  // ===========================================================================
+  // 1. LESSON DATA — the lesson's Practice Questions, used exactly as given
+  // ===========================================================================
+  const PRACTICE = JSON.parse(document.getElementById('practice-data').textContent);
+  const LETTERS = ['A', 'B', 'C', 'D'];
+  const LEVELS = [{"name": "01 · Chords", "title": "Chords & Arcs", "meta": "Congruent chords · Bisect", "speed": 335, "gatePositions": [1750, 3550, 5350], "length": 5850, "gateIds": ["q1", "q2", "q3"]}, {"name": "02 · Right Triangles", "title": "Chord Distances", "meta": "half² + d² = r²", "speed": 375, "gatePositions": [1800, 3650, 5500], "length": 6050, "gateIds": ["q4", "q5", "q6"]}, {"name": "03 · Solve & Review", "title": "Solve for x · Review", "meta": "Algebra · Big ideas", "speed": 405, "gatePositions": [1750, 3550, 5350, 7150], "length": 7600, "gateIds": ["q7", "q8", "q9", "q10"]}];
+  const DIAGRAMS = [{"k": "pair", "ticks": true, "arcs": true, "a1": "72°", "a2": "?"}, {"k": "perp", "ab": "AB = 26", "am": "AM = ?"}, {"k": "dist", "ratio": 0.8, "r": "10", "d": "8", "c": "chord = ?"}, {"k": "dist", "ratio": 0.47, "r": "17", "d": "8", "c": "chord = ?"}, {"k": "dist", "ratio": 0.38, "r": "13", "d": "?", "c": "chord = 24"}, {"k": "dist", "ratio": 0.6, "r": "?", "d": "6", "c": "chord = 16"}, {"k": "pair", "dist": true, "l1": "4x − 2", "l2": "18"}, {"k": "pair", "ticks": true, "arcs": true, "a1": "2x + 30", "a2": "4x − 10"}, {"k": "chord"}, {"k": "plain", "note": "AB: 3 from O · CD: 5 from O"}];
+  const GATES = {};
+  PRACTICE.questions.forEach((q, i) => {
+    const id = 'q' + (i + 1);
+    GATES[id] = {
+      id, num: i + 1,
+      level: LEVELS.findIndex(l => l.gateIds.includes(id)),
+      topic: (q.review.split('·')[1] || q.review).trim(),
+      prompt: q.prompt,
+      choices: q.options.slice(),
+      correct: LETTERS.indexOf(q.correctAnswers[0]),
+      solution: q.solution,
+      review: q.review,
+      diagram: DIAGRAMS[i] || ''
+    };
+  });
+  const TOTAL_Q = PRACTICE.questions.length;
+
+  // ===========================================================================
+  // 2. PROCEDURAL OBSTACLE CHUNK GENERATOR (original patterns and spacing)
+  // ===========================================================================
+  function buildLevelCourse(levelIndex) {
+    const lvl = LEVELS[levelIndex];
+    const obstacles = [];
+    const orbs = [];
+    const gatePositions = lvl.gatePositions;
+    // Math first: the stretch before the first portal has no obstacles (in every mode)
+    const segments = [];
+    for (let i = 1; i < gatePositions.length; i++) segments.push({ start: gatePositions[i - 1] + 240, end: gatePositions[i] - 210 });
+
+    segments.forEach((seg, sIdx) => {
+      let x = seg.start;
+      let pattern = (sIdx + levelIndex) % 4;
+      while (x + 260 < seg.end) {
+        if (pattern === 0) {
+          obstacles.push({ type: 'spike', x: x, y: 310 - 34, w: 32, h: 34 });
+          orbs.push({ x: x + 16, y: 310 - 92, r: 13, collected: false });
+          x += 340;
+        } else if (pattern === 1) {
+          obstacles.push({ type: 'block', x: x, y: 310 - 44, w: 48, h: 44 });
+          orbs.push({ x: x + 24, y: 310 - 82, r: 13, collected: false });
+          if (levelIndex >= 1 && x + 420 < seg.end) {
+            obstacles.push({ type: 'spike', x: x + 240, y: 310 - 34, w: 32, h: 34 });
+            x += 480;
+          } else {
+            x += 340;
+          }
+        } else if (pattern === 2) {
+          obstacles.push({ type: 'pad', x: x, y: 310 - 12, w: 42, h: 12 });
+          obstacles.push({ type: 'spike', x: x + 115, y: 310 - 34, w: 32, h: 34 });
+          obstacles.push({ type: 'spike', x: x + 147, y: 310 - 34, w: 32, h: 34 });
+          orbs.push({ x: x + 145, y: 310 - 148, r: 13, collected: false });
+          x += 430;
+        } else {
+          obstacles.push({ type: 'block', x: x, y: 310 - 44, w: 54, h: 44 });
+          obstacles.push({ type: 'block', x: x + 54, y: 310 - 44, w: 54, h: 44 });
+          orbs.push({ x: x + 54, y: 310 - 84, r: 13, collected: false });
+          if (levelIndex === 2 && x + 430 < seg.end) {
+            obstacles.push({ type: 'spike', x: x + 260, y: 310 - 34, w: 32, h: 34 });
+            x += 500;
+          } else {
+            x += 380;
+          }
+        }
+        pattern = (pattern + 1) % 4;
+      }
+    });
+
+    const gates = gatePositions.map((gx, idx) => ({ x: gx, id: lvl.gateIds[idx], index: idx, cleared: false }));
+    return { obstacles, orbs, gates };
+  }
+
+  // ===========================================================================
+  // 3. STATE — kept in memory only while the page is open (nothing is saved)
+  // ===========================================================================
+  let appState = {
+    selectedLevel: 0, practiceMode: true, slow: true, soundOn: true, cubeSkin: 0,
+    totalScore: 0, bestStreak: 0, attempts: 1,
+    levelBestPct: LEVELS.map(() => 0), masteredGates: [], playedGates: []
+  };
+
+  const LOGICAL_W = 960, LOGICAL_H = 380, GROUND_Y = 310, PLAYER_SIZE = 34, PLAYER_SCREEN_X = 165;
+  const JUMP_VEL = -620, PAD_VEL = -820, GRAVITY = 1980;
+
+  let runtime = {
+    phase: 'ready', worldX: 0, checkpointWorldX: 0, playerY: GROUND_Y - PLAYER_SIZE, playerVy: 0,
+    onGround: true, cubeRot: 0, jumpHeld: false, streak: 0, shield: false, invincibleTimer: 0, shakeTimer: 0,
+    activeGate: null, gateAnswered: false, course: buildLevelCourse(0), particles: [], lastTime: 0, animId: 0
+  };
+
+  let themeColors = {};
+  function refreshThemeColors() {
+    const s = getComputedStyle(document.documentElement);
+    const v = (n) => s.getPropertyValue(n).trim();
+    themeColors = {
+      bg: v('--surface-container-low'), grid: v('--outline-variant'), outline: v('--outline'),
+      primary: v('--primary'), secondary: v('--secondary'), secondaryWash: v('--secondary-container'),
+      tertiary: v('--tertiary'), positive: v('--positive'), error: v('--error'),
+      text: v('--on-surface'), muted: v('--on-surface-variant'), panel: v('--surface-container')
+    };
+  }
+
+  // ===========================================================================
+  // 4. WEB AUDIO SYNTHESIS (zero external audio files)
+  // ===========================================================================
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!appState.soundOn) return null;
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function playTone(freqStart, freqEnd, duration, type, gainVal) {
+    const ctx = getAudioCtx(); if (!ctx) return;
+    const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type || 'square';
+    osc.frequency.setValueAtTime(freqStart, now);
+    if (freqEnd !== freqStart) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+    gain.gain.setValueAtTime(gainVal || 0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + duration);
+  }
+  function sfxJump() { playTone(260, 520, 0.11, 'square', 0.06); }
+  function sfxPad() { playTone(330, 880, 0.18, 'triangle', 0.09); }
+  function sfxOrb() { playTone(660, 990, 0.12, 'sine', 0.08); }
+  function sfxGate() { playTone(440, 660, 0.18, 'triangle', 0.07); }
+  function sfxCorrect() { playTone(523, 784, 0.14, 'triangle', 0.09); setTimeout(() => playTone(784, 1046, 0.18, 'triangle', 0.08), 90); }
+  function sfxCrash() { playTone(180, 55, 0.24, 'sawtooth', 0.09); }
+
+  // ===========================================================================
+  // 5. UI SYNC & CONTROLS
+  // ===========================================================================
+  function setText(id, t) { const el = document.getElementById(id); if (el) el.textContent = t; }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function buildLevelCards() {
+    const wrap = document.getElementById('level-cards');
+    wrap.innerHTML = '';
+    LEVELS.forEach((lvl, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'level-card'; b.id = 'lvl-card-' + idx;
+      b.onclick = () => selectLevel(idx);
+      b.innerHTML = '<div class="level-card-top"><span class="level-tag">Level ' + pad2(idx + 1) + '</span>' +
+        '<span id="lvl-badge-' + idx + '" class="level-badge"></span></div>' +
+        '<h3 class="level-title"></h3>' +
+        '<div class="level-meta"><span class="lvl-meta-text"></span><span id="lvl-pct-' + idx + '">Best: 0%</span></div>' +
+        '<div class="level-progress-track" aria-hidden="true"><div id="lvl-fill-' + idx + '" class="level-progress-fill"></div></div>';
+      b.querySelector('.level-title').textContent = lvl.title;
+      b.querySelector('.lvl-meta-text').textContent = lvl.meta;
+      wrap.appendChild(b);
+    });
+  }
+
+  function updateAllUI() {
+    setText('stat-score', appState.totalScore.toLocaleString());
+    setText('stat-mastered', appState.masteredGates.length + ' / ' + TOTAL_Q);
+    setText('stat-streak', appState.bestStreak);
+    setText('stat-attempts', appState.attempts);
+
+    const modeBtn = document.getElementById('btn-mode');
+    modeBtn.textContent = appState.practiceMode ? 'Mode: Practice' : 'Mode: Classic 1-Life';
+    const speedBtn = document.getElementById('btn-speed');
+    speedBtn.textContent = appState.slow ? 'Speed: Slow' : 'Speed: Normal';
+    speedBtn.classList.toggle('is-active', appState.slow);
+    speedBtn.setAttribute('aria-pressed', appState.slow);
+    modeBtn.classList.toggle('is-active', appState.practiceMode);
+    modeBtn.setAttribute('aria-pressed', appState.practiceMode);
+    const soundBtn = document.getElementById('btn-sound');
+    soundBtn.textContent = appState.soundOn ? 'Sound: On' : 'Sound: Off';
+    soundBtn.classList.toggle('is-active', appState.soundOn);
+    soundBtn.setAttribute('aria-pressed', appState.soundOn);
+
+    LEVELS.forEach((lvl, idx) => {
+      const card = document.getElementById('lvl-card-' + idx);
+      if (card) { card.classList.toggle('is-selected', appState.selectedLevel === idx); card.setAttribute('aria-pressed', appState.selectedLevel === idx); }
+      const cleared = lvl.gateIds.filter(gid => appState.masteredGates.includes(gid)).length;
+      const badge = document.getElementById('lvl-badge-' + idx);
+      if (badge) { badge.textContent = (cleared === lvl.gateIds.length ? '✓ ' : '') + cleared + ' / ' + lvl.gateIds.length + ' Gates'; badge.classList.toggle('is-done', cleared === lvl.gateIds.length); }
+      const best = Math.round(appState.levelBestPct[idx] || 0);
+      setText('lvl-pct-' + idx, 'Best: ' + best + '%');
+      const fill = document.getElementById('lvl-fill-' + idx); if (fill) fill.style.width = best + '%';
+    });
+
+    for (let i = 0; i < 3; i++) {
+      const b = document.getElementById('skin-' + i);
+      if (b) { b.classList.toggle('is-active', appState.cubeSkin === i); b.setAttribute('aria-pressed', appState.cubeSkin === i); }
+    }
+
+    const lvl = LEVELS[appState.selectedLevel];
+    setText('hud-level-name', lvl.name);
+    setText('hud-progress', Math.min(100, Math.floor(runtime.worldX / lvl.length * 100)) + '%');
+    setText('hud-streak', runtime.streak + '×');
+    setText('hud-shield', runtime.shield ? 'ACTIVE' : 'OFF');
+    renderMasteryTable();
+  }
+
+  function selectLevel(idx) {
+    appState.selectedLevel = idx;
+    runtime.course = buildLevelCourse(idx);
+    runtime.worldX = 0; runtime.checkpointWorldX = 0;
+    runtime.playerY = GROUND_Y - PLAYER_SIZE; runtime.playerVy = 0; runtime.onGround = true;
+    runtime.cubeRot = 0; runtime.streak = 0; runtime.shield = false; runtime.particles = [];
+    runtime.phase = 'ready';
+    showStateOverlay('Level ' + pad2(idx + 1) + ' Ready', LEVELS[idx].title,
+      'Jump over obstacles, hit bounce pads, and answer ' + LEVELS[idx].gateIds.length + ' Lesson ' + PRACTICE.lesson + ' Circle Portal questions to clear this course.',
+      'Start Dash', false);
+    hideGateOverlay();
+    updateAllUI();
+  }
+
+  const SLOW_FACTOR = 0.7;
+  function currentSpeed() { return LEVELS[appState.selectedLevel].speed * (appState.slow ? SLOW_FACTOR : 1); }
+  function toggleSpeed() { appState.slow = !appState.slow; updateAllUI(); }
+  function toggleGameMode() { appState.practiceMode = !appState.practiceMode; updateAllUI(); }
+  function toggleSound() { appState.soundOn = !appState.soundOn; if (appState.soundOn) sfxOrb(); updateAllUI(); }
+  function setCubeSkin(skinId) { appState.cubeSkin = skinId; updateAllUI(); }
+
+  function togglePause() {
+    if (runtime.phase === 'playing') {
+      runtime.phase = 'paused';
+      setText('btn-pause', 'Resume (P)');
+      showStateOverlay('Paused', LEVELS[appState.selectedLevel].title,
+        "Take a breath, then jump right back in. Your progress is kept while the page is open.", 'Resume Dash', true);
+    } else if (runtime.phase === 'paused') {
+      resumePlay();
+    }
+  }
+
+  function resumePlay() {
+    hideStateOverlay();
+    runtime.phase = 'playing';
+    runtime.lastTime = performance.now();
+    setText('btn-pause', 'Pause (P)');
+    if (document.activeElement && document.activeElement.closest('.stage-overlay')) document.getElementById('game-canvas').focus({ preventScroll: true });
+  }
+
+  function restartLevel() {
+    appState.attempts += 1;
+    runtime.course = buildLevelCourse(appState.selectedLevel);
+    runtime.worldX = 0; runtime.checkpointWorldX = 0;
+    runtime.playerY = GROUND_Y - PLAYER_SIZE; runtime.playerVy = 0; runtime.onGround = true;
+    runtime.cubeRot = 0; runtime.streak = 0; runtime.shield = false; runtime.invincibleTimer = 0; runtime.particles = [];
+    hideGateOverlay();
+    resumePlay();
+    updateAllUI();
+  }
+  function restartFromZero() { restartLevel(); }
+
+  function handleOverlayAction() {
+    if (runtime.phase === 'ready' || runtime.phase === 'paused') resumePlay();
+    else if (runtime.phase === 'crashed') respawnAtCheckpoint();
+    else if (runtime.phase === 'won') { selectLevel((appState.selectedLevel + 1) % LEVELS.length); resumePlay(); }
+  }
+
+  function respawnAtCheckpoint() {
+    appState.attempts += 1;
+    const useCheckpoint = appState.practiceMode;
+    if (!useCheckpoint) { runtime.course = buildLevelCourse(appState.selectedLevel); runtime.worldX = 0; runtime.checkpointWorldX = 0; }
+    else runtime.worldX = runtime.checkpointWorldX;
+    runtime.playerY = GROUND_Y - PLAYER_SIZE; runtime.playerVy = 0; runtime.onGround = true;
+    runtime.cubeRot = 0; runtime.invincibleTimer = 0.6; runtime.particles = [];
+    hideGateOverlay(); resumePlay(); updateAllUI();
+  }
+
+  function showStateOverlay(kicker, title, desc, primaryLabel, showRestartZero) {
+    setText('overlay-kicker', kicker); setText('overlay-title', title); setText('overlay-desc', desc);
+    setText('overlay-primary-btn', primaryLabel);
+    document.getElementById('overlay-secondary-btn').hidden = !showRestartZero;
+    document.getElementById('overlay-state').hidden = false;
+  }
+  function hideStateOverlay() { document.getElementById('overlay-state').hidden = true; }
+  function hideGateOverlay() { document.getElementById('overlay-gate').hidden = true; }
+
+  // ===========================================================================
+  // 6. CIRCLE PORTAL DIAGRAMS & QUESTION FLOW
+  // ===========================================================================
+  function buildGateDiagramSvg(type) {
+    const N = 'var(--ab-navy)', B = 'var(--secondary)', G = 'var(--tertiary-ink)';
+    const lbl = (x, y, s, col, size) => '<text x="' + x + '" y="' + y + '" fill="' + (col || N) + '" font-size="' + (size || 12) + '">' + s + '</text>';
+    const circ = (fill, stroke, w) => '<circle cx="95" cy="95" r="62" fill="' + (fill || 'none') + '" stroke="' + (stroke || N) + '" stroke-width="' + (w || 2) + '"/>';
+    const center = '<circle cx="95" cy="95" r="3.5" fill="' + G + '"/>' + lbl(87, 112, 'O', G, 11);
+    const wash = 'rgba(36,87,197,.12)', goldWash = 'rgba(224,165,38,.22)';
+    const svg = (inner) => '<svg viewBox="0 0 190 190">' + inner + '</svg>';
+    if (type && typeof type === 'object') return buildChordDiagramSvg(type, { N, B, G, lbl, circ, center, svg });
+    switch (type) {
+      case 'segment_through_center': return svg(circ() + center +
+        '<line x1="33" y1="95" x2="157" y2="95" stroke="' + B + '" stroke-width="3.5"/><circle cx="33" cy="95" r="3.5" fill="' + B + '"/><circle cx="157" cy="95" r="3.5" fill="' + B + '"/>' +
+        lbl(20, 99, 'B', N, 11) + lbl(162, 99, 'C', N, 11) + lbl(118, 88, '?', B, 14));
+      case 'r_given_d_unknown': return svg(circ() + center +
+        '<line x1="33" y1="95" x2="157" y2="95" stroke="' + N + '" stroke-width="2" stroke-dasharray="5 4"/>' +
+        '<line x1="95" y1="95" x2="139" y2="51" stroke="' + B + '" stroke-width="3.5"/>' + lbl(122, 62, 'r = 7', B) + lbl(70, 128, 'd = ?', N));
+      case 'd_given_r_unknown': return svg(circ() + center +
+        '<line x1="33" y1="95" x2="157" y2="95" stroke="' + B + '" stroke-width="3.5"/>' +
+        '<line x1="95" y1="95" x2="139" y2="51" stroke="' + N + '" stroke-width="2" stroke-dasharray="5 4"/>' + lbl(56, 128, 'd = 18 cm', B) + lbl(124, 62, 'r = ?', N));
+      case 'circumference_from_r': return svg(circ('none', B, 3.5) + center +
+        '<line x1="95" y1="95" x2="157" y2="95" stroke="' + N + '" stroke-width="3"/>' + lbl(110, 88, 'r = 8', N) + lbl(70, 22, 'C = ?', B));
+      case 'area_from_d': return svg(circ(wash, B, 2.5) + center +
+        '<line x1="33" y1="95" x2="157" y2="95" stroke="' + N + '" stroke-width="3"/>' + lbl(70, 86, 'd = 14', N) + lbl(70, 128, 'A = ?', B));
+      case 'r_from_area': return svg(circ(wash, B, 2.5) + center +
+        '<line x1="95" y1="95" x2="157" y2="95" stroke="' + N + '" stroke-width="2.5" stroke-dasharray="5 4"/>' + lbl(58, 70, 'A = 144π', B) + lbl(112, 114, 'r = ?', N));
+      case 'area_from_c': return svg(circ(wash, B, 3.5) + center +
+        '<line x1="95" y1="95" x2="157" y2="95" stroke="' + N + '" stroke-width="2.5" stroke-dasharray="5 4"/>' + lbl(64, 22, 'C = 20π', B) + lbl(70, 130, 'A = ?', N));
+      case 'pool_cover': return svg(circ(goldWash, 'var(--tertiary)', 4) +
+        '<line x1="33" y1="95" x2="157" y2="95" stroke="' + N + '" stroke-width="2" stroke-dasharray="5 4"/>' + lbl(62, 86, 'd = 20 ft', N) + lbl(66, 128, 'A ≈ ?', G) + lbl(44, 182, 'POOL COVER', G, 10));
+      case 'tangent_line': return svg(circ() + center +
+        '<line x1="18" y1="33" x2="172" y2="33" stroke="' + B + '" stroke-width="3"/><circle cx="95" cy="33" r="4.5" fill="' + B + '"/>' + lbl(150, 25, '?', B, 14) + lbl(80, 25, '1 point', N, 10));
+      case 'circle_measures': return svg(circ(wash, B, 3) + center +
+        '<line x1="95" y1="95" x2="139" y2="51" stroke="' + N + '" stroke-width="2.5"/>' + lbl(122, 66, 'r', N) +
+        '<line x1="33" y1="110" x2="157" y2="110" stroke="' + N + '" stroke-width="2" stroke-dasharray="5 4"/>' + lbl(60, 126, 'd', N) +
+        lbl(160, 32, 'C', B, 13) + lbl(62, 150, 'A', B, 13));
+      default: return svg(circ() + center);
+    }
+  }
+
+  // Chord figures (Lesson 10.3 style): they show only the values given in the question
+  function buildChordDiagramSvg(d, h) {
+    const { N, B, G, lbl, circ, center, svg } = h;
+    const R = 62, C = 95;
+    const line = (x1, y1, x2, y2, col, w, dash) => '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + col + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="5 4"' : '') + '/>';
+    const dot = (x, y, col) => '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.5" fill="' + (col || N) + '"/>';
+    const chordAt = (dy) => { const hw = Math.sqrt(R * R - dy * dy); return { x1: C - hw, x2: C + hw, y: C + dy, hw }; };
+    const tick = (x, y, n) => { let o = ''; for (let i = 0; i < n; i++) o += line(x - 2 + i * 5, y - 6, x + 2 + i * 5, y + 6, N, 1.8); return o; };
+    const right = (x, y) => '<path d="M' + (x + 8) + ' ' + y + 'v-8h-8" fill="none" stroke="' + N + '" stroke-width="1.5"/>';
+    const arcPath = (a1, a2, col) => { const p = (a) => [C + R * Math.cos(a * Math.PI / 180), C + R * Math.sin(a * Math.PI / 180)]; const s = p(a1), e = p(a2); return '<path d="M' + s[0].toFixed(1) + ' ' + s[1].toFixed(1) + ' A' + R + ' ' + R + ' 0 0 1 ' + e[0].toFixed(1) + ' ' + e[1].toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="4.5"/>'; };
+    switch (d.k) {
+      case 'dist': { // chord at a distance from the center: radius, distance and chord labels
+        const c = chordAt(R * d.ratio);
+        const ctr = '<circle cx="' + C + '" cy="' + C + '" r="3.5" fill="' + G + '"/>' + lbl(C - 4, C - 9, 'O', G, 11);
+        return svg(circ() + ctr + line(c.x1, c.y, c.x2, c.y, B, 3.5) + dot(c.x1, c.y, B) + dot(c.x2, c.y, B) +
+          line(C, C, C, c.y, N, 2, true) + right(C, c.y) + line(C, C, c.x2, c.y, G, 2.5) +
+          lbl(C - 9 - 7 * String(d.d).length, (C + c.y) / 2 + 5, d.d, N, 13) + lbl((C + c.x2) / 2 + 2, (C + c.y) / 2 - 8, d.r, G, 13) + lbl(C - 4 * String(d.c).length, 182, d.c, B));
+      }
+      case 'perp': { // OM perpendicular to chord AB
+        const c = chordAt(30);
+        return svg(circ() + center + line(c.x1, c.y, c.x2, c.y, B, 3.5) + dot(c.x1, c.y, B) + dot(c.x2, c.y, B) + dot(C, c.y, N) +
+          line(C, C, C, c.y, N, 2.5) + right(C, c.y) + lbl(c.x1 - 12, c.y + 4, 'A', N, 11) + lbl(c.x2 + 5, c.y + 4, 'B', N, 11) + lbl(C - 4, c.y + 16, 'M', N, 11) +
+          lbl(48, 182, d.ab, B) + lbl(116, 182, d.am, G));
+      }
+      case 'pair': { // two congruent (or equidistant) chords
+        const top = chordAt(-36), bot = chordAt(36);
+        let o = circ() + center + line(top.x1, top.y, top.x2, top.y, B, 3.5) + line(bot.x1, bot.y, bot.x2, bot.y, B, 3.5) +
+          dot(top.x1, top.y, B) + dot(top.x2, top.y, B) + dot(bot.x1, bot.y, B) + dot(bot.x2, bot.y, B) +
+          lbl(top.x1 - 13, top.y + 2, 'A', N, 11) + lbl(top.x2 + 5, top.y + 2, 'B', N, 11) + lbl(bot.x1 - 13, bot.y + 8, 'C', N, 11) + lbl(bot.x2 + 5, bot.y + 8, 'D', N, 11);
+        if (d.ticks) o += tick(C - 4, top.y, 1) + tick(C - 4, bot.y, 1);
+        if (d.dist) o += line(C, C, C, top.y, N, 2, true) + line(C, C, C, bot.y, N, 2, true) + right(C, top.y + 8) + right(C, bot.y);
+        if (d.arcs) o += arcPath(-144, -36, G) + arcPath(36, 144, G) + lbl(C - 18, 20, d.a1, G) + lbl(C - 18, 182, d.a2, G);
+        if (d.l1) o += lbl(C + 10, top.y - 7, d.l1, B) + lbl(C + 10, bot.y + 17, d.l2, B);
+        return svg(o);
+      }
+      case 'chord': { // a chord and the center only
+        const c = chordAt(28);
+        return svg(circ() + center + line(c.x1, c.y, c.x2, c.y, B, 3.5) + dot(c.x1, c.y, B) + dot(c.x2, c.y, B) + lbl(c.x1 - 12, c.y + 4, 'A', N, 11) + lbl(c.x2 + 5, c.y + 4, 'B', N, 11) + lbl(C + 10, C - 10, '?', B, 14));
+      }
+      default: return svg(circ() + center + (d.note ? lbl(30, 182, d.note, N, 11) : ''));
+    }
+  }
+
+  const ICON_OK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  const ICON_NO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+  function openGateChallenge(gateObj) {
+    runtime.phase = 'gate';
+    runtime.activeGate = gateObj;
+    runtime.gateAnswered = false;
+    sfxGate();
+    const q = GATES[gateObj.id];
+    const lvl = LEVELS[appState.selectedLevel];
+    document.getElementById('gate-diagram-box').innerHTML = buildGateDiagramSvg(q.diagram);
+    setText('gate-tag', 'Portal Gate ' + (gateObj.index + 1) + ' of ' + lvl.gateIds.length + ' · Question ' + q.num);
+    setText('gate-topic', q.topic);
+    setText('gate-question-text', q.prompt);
+    document.getElementById('gate-feedback').hidden = true;
+    const choicesEl = document.getElementById('gate-choices');
+    choicesEl.innerHTML = '';
+    q.choices.forEach((choiceText, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'choice-btn'; btn.id = 'gate-choice-' + idx;
+      const key = document.createElement('span'); key.className = 'choice-key'; key.textContent = LETTERS[idx];
+      const t = document.createElement('span'); t.className = 'choice-text'; t.textContent = choiceText;
+      const m = document.createElement('span'); m.className = 'choice-mark'; m.id = 'gate-mark-' + idx;
+      btn.append(key, t, m);
+      btn.setAttribute('aria-label', LETTERS[idx] + '. ' + choiceText);
+      btn.onclick = function () { submitGateAnswer(idx); };
+      choicesEl.appendChild(btn);
+    });
+    document.getElementById('overlay-gate').hidden = false;
+    const first = document.getElementById('gate-choice-0');
+    if (first) first.focus({ preventScroll: window.innerWidth > 700 });
+    if (window.innerWidth <= 700) document.getElementById('overlay-gate').scrollIntoView({ block: 'nearest' });
+  }
+
+  function submitGateAnswer(choiceIdx) {
+    if (runtime.phase !== 'gate' || runtime.gateAnswered || !runtime.activeGate) return;
+    runtime.gateAnswered = true;
+    const q = GATES[runtime.activeGate.id];
+    const isRight = choiceIdx === q.correct;
+
+    q.choices.forEach((_, idx) => {
+      const b = document.getElementById('gate-choice-' + idx);
+      b.disabled = true;
+      const m = document.getElementById('gate-mark-' + idx);
+      if (idx === q.correct) { b.classList.add('is-correct'); m.innerHTML = ICON_OK + ' Correct answer'; b.setAttribute('aria-label', LETTERS[idx] + '. ' + q.choices[idx] + ' — correct answer'); }
+      else if (idx === choiceIdx && !isRight) { b.classList.add('is-wrong'); m.innerHTML = ICON_NO + ' Your answer'; b.setAttribute('aria-label', LETTERS[idx] + '. ' + q.choices[idx] + ' — your answer, not correct'); }
+    });
+
+    const fbEl = document.getElementById('gate-feedback');
+    const fbTitle = document.getElementById('gate-feedback-title');
+    const answerText = LETTERS[q.correct] + '. ' + q.choices[q.correct];
+    if (isRight) {
+      sfxCorrect();
+      runtime.streak += 1;
+      if (runtime.streak > appState.bestStreak) appState.bestStreak = runtime.streak;
+      runtime.shield = true;
+      appState.totalScore += 200 + runtime.streak * 50;
+      if (!appState.masteredGates.includes(q.id)) appState.masteredGates.push(q.id);
+      fbEl.classList.remove('is-error');
+      fbTitle.innerHTML = ICON_OK + ' <span></span>';
+      fbTitle.querySelector('span').textContent = 'Portal Unlocked! ' + answerText + ' is correct · +' + (200 + runtime.streak * 50) + ' pts · Shield Activated';
+    } else {
+      sfxCrash();
+      runtime.streak = 0;
+      runtime.shield = false;
+      fbEl.classList.add('is-error');
+      fbTitle.innerHTML = ICON_NO + ' <span></span>';
+      fbTitle.querySelector('span').textContent = 'Not quite. The correct answer is ' + answerText + '.';
+    }
+    setText('gate-feedback-steps', q.solution);
+    setText('gate-review-note', q.review);
+    fbEl.hidden = false;
+
+    runtime.activeGate.cleared = true;
+    if (!appState.playedGates.includes(q.id)) appState.playedGates.push(q.id);
+    runtime.checkpointWorldX = runtime.activeGate.x + 80;
+    const pct = Math.min(100, Math.round(runtime.checkpointWorldX / LEVELS[appState.selectedLevel].length * 100));
+    if (pct > (appState.levelBestPct[appState.selectedLevel] || 0)) appState.levelBestPct[appState.selectedLevel] = pct;
+    updateAllUI();
+    document.getElementById('btn-continue-dash').focus({ preventScroll: true });
+  }
+
+  function continueAfterGate() {
+    if (runtime.phase !== 'gate') return;
+    hideGateOverlay();
+    runtime.invincibleTimer = 0.8;
+    runtime.phase = 'playing';
+    runtime.lastTime = performance.now();
+    document.getElementById('game-canvas').focus({ preventScroll: true });
+  }
+
+  // ===========================================================================
+  // 7. PLAYER JUMP & INPUT HANDLING
+  // ===========================================================================
+  function attemptJump() {
+    if (runtime.phase !== 'playing') return;
+    if (runtime.onGround) {
+      runtime.playerVy = JUMP_VEL;
+      runtime.onGround = false;
+      sfxJump();
+      spawnParticles(PLAYER_SCREEN_X + PLAYER_SIZE / 2, runtime.playerY + PLAYER_SIZE, themeColors.secondary, 6);
+    }
+  }
+  function triggerJumpInput() { if (runtime.phase === 'playing') { runtime.jumpHeld = true; attemptJump(); } }
+  function triggerJumpButtonClick() {
+    if (runtime.phase === 'ready' || runtime.phase === 'paused') resumePlay();
+    else if (runtime.phase === 'crashed') respawnAtCheckpoint();
+    else if (runtime.phase === 'playing') attemptJump();
+    runtime.jumpHeld = false;
+  }
+  window.addEventListener('pointerup', () => { runtime.jumpHeld = false; });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    const isInput = tag === 'INPUT' || tag === 'TEXTAREA';
+    if (runtime.phase === 'gate') {
+      if (!runtime.gateAnswered) {
+        const n = ['1', '2', '3', '4'].indexOf(e.key), l = ['a', 'b', 'c', 'd'].indexOf(e.key.toLowerCase());
+        const idx = n >= 0 ? n : l;
+        if (idx >= 0) { e.preventDefault(); submitGateAnswer(idx); }
+      } else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); continueAfterGate(); }
+      return;
+    }
+    if (isInput) return;
+    if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      // Space on a focused settings button presses that button
+      if (e.key === ' ' && tag === 'BUTTON' && runtime.phase !== 'playing' && !document.activeElement.closest('.stage-overlay') && document.activeElement.id !== 'btn-jump') return;
+      e.preventDefault();
+      if (runtime.phase === 'ready' || runtime.phase === 'paused' || runtime.phase === 'crashed' || runtime.phase === 'won') handleOverlayAction();
+      else if (runtime.phase === 'playing') { runtime.jumpHeld = true; attemptJump(); }
+    } else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+      if (runtime.phase === 'playing' || runtime.phase === 'paused') { e.preventDefault(); togglePause(); }
+    }
+  });
+  window.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') runtime.jumpHeld = false; });
+
+  // ===========================================================================
+  // 8. GAME ENGINE LOOP (physics and collisions as in the original)
+  // ===========================================================================
+  function spawnParticles(sx, sy, color, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2, spd = 60 + Math.random() * 190;
+      runtime.particles.push({ x: sx, y: sy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 60, life: 0.35 + Math.random() * 0.25, maxLife: 0.6, size: 3 + Math.random() * 4, color });
+    }
+  }
+
+  function handleCrash() {
+    if (runtime.invincibleTimer > 0) return;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (runtime.shield) {
+      runtime.shield = false;
+      runtime.invincibleTimer = 1.1;
+      runtime.shakeTimer = reduceMotion ? 0 : 0.18;
+      sfxPad();
+      spawnParticles(PLAYER_SCREEN_X + PLAYER_SIZE / 2, runtime.playerY + PLAYER_SIZE / 2, themeColors.tertiary, 14);
+      updateAllUI();
+      return;
+    }
+    sfxCrash();
+    runtime.phase = 'crashed';
+    runtime.streak = 0;
+    runtime.shakeTimer = reduceMotion ? 0 : 0.28;
+    spawnParticles(PLAYER_SCREEN_X + PLAYER_SIZE / 2, runtime.playerY + PLAYER_SIZE / 2, themeColors.secondary, 20);
+    const lvl = LEVELS[appState.selectedLevel];
+    const pct = Math.min(100, Math.round(runtime.worldX / lvl.length * 100));
+    if (pct > (appState.levelBestPct[appState.selectedLevel] || 0)) appState.levelBestPct[appState.selectedLevel] = pct;
+    updateAllUI();
+    const canRespawn = appState.practiceMode;
+    showStateOverlay(
+      'Bumped at ' + pct + '%',
+      canRespawn ? 'Back to Your Last Portal' : 'Try Again from 0%',
+      canRespawn ? 'No problem. You keep your progress and start again just after the last portal you reached. Press Space or click below when you are ready.'
+                 : 'Classic 1-Life starts the level again from the beginning. Switch to Practice mode any time to keep your progress.',
+      canRespawn ? 'Continue (Space)' : 'Retry Level (Space)',
+      false
+    );
+  }
+
+  function handleLevelWin() {
+    sfxCorrect();
+    runtime.phase = 'won';
+    appState.levelBestPct[appState.selectedLevel] = 100;
+    appState.totalScore += 500;
+    updateAllUI();
+    const nextNum = ((appState.selectedLevel + 1) % LEVELS.length) + 1;
+    showStateOverlay('100% Level Cleared!', LEVELS[appState.selectedLevel].title + ' Complete',
+      'Awesome run! +500 completion bonus added. Continue to Level ' + pad2(nextNum) + ' or replay to master any missed gates.',
+      'Play Level ' + pad2(nextNum), true);
+  }
+
+  function updatePhysics(dt) {
+    const lvl = LEVELS[appState.selectedLevel];
+    if (runtime.invincibleTimer > 0) runtime.invincibleTimer = Math.max(0, runtime.invincibleTimer - dt);
+    if (runtime.shakeTimer > 0) runtime.shakeTimer = Math.max(0, runtime.shakeTimer - dt);
+    for (let i = runtime.particles.length - 1; i >= 0; i--) {
+      const p = runtime.particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 650 * dt; p.life -= dt;
+      if (p.life <= 0) runtime.particles.splice(i, 1);
+    }
+    if (runtime.phase !== 'playing') return;
+
+    runtime.worldX += currentSpeed() * dt;
+    setText('hud-progress', Math.min(100, Math.floor(runtime.worldX / lvl.length * 100)) + '%');
+
+    const prevY = runtime.playerY;
+    runtime.playerVy += GRAVITY * dt;
+    runtime.playerY += runtime.playerVy * dt;
+    let landed = false;
+    if (runtime.playerY >= GROUND_Y - PLAYER_SIZE) { runtime.playerY = GROUND_Y - PLAYER_SIZE; runtime.playerVy = 0; landed = true; }
+
+    const px = runtime.worldX + PLAYER_SCREEN_X, py = runtime.playerY, pad = 5;
+    for (let i = 0; i < runtime.course.obstacles.length; i++) {
+      const ob = runtime.course.obstacles[i];
+      if (ob.x + ob.w < px - 40 || ob.x > px + PLAYER_SIZE + 40) continue;
+      if (ob.type === 'pad') {
+        if (px + PLAYER_SIZE - 4 > ob.x && px + 4 < ob.x + ob.w && py + PLAYER_SIZE >= ob.y && py <= ob.y + ob.h) {
+          runtime.playerVy = PAD_VEL; runtime.onGround = false; sfxPad();
+          spawnParticles(PLAYER_SCREEN_X + PLAYER_SIZE / 2, ob.y, themeColors.tertiary, 10);
+        }
+      } else if (ob.type === 'block') {
+        const overlapX = px + PLAYER_SIZE - 3 > ob.x && px + 3 < ob.x + ob.w;
+        const overlapY = py + PLAYER_SIZE > ob.y && py < ob.y + ob.h;
+        if (overlapX && overlapY) {
+          if (prevY + PLAYER_SIZE <= ob.y + 14 && runtime.playerVy >= 0) { runtime.playerY = ob.y - PLAYER_SIZE; runtime.playerVy = 0; landed = true; }
+          else { handleCrash(); return; }
+        }
+      } else if (ob.type === 'spike') {
+        const sx = ob.x + 7, sw = ob.w - 14, sy = ob.y + 8, sh = ob.h - 8;
+        if (px + PLAYER_SIZE - pad > sx && px + pad < sx + sw && py + PLAYER_SIZE - pad > sy && py + pad < sy + sh) { handleCrash(); return; }
+      }
+    }
+
+    runtime.onGround = landed;
+    if (runtime.onGround) {
+      runtime.cubeRot = Math.round(runtime.cubeRot / (Math.PI / 2)) * (Math.PI / 2);
+      if (runtime.jumpHeld) attemptJump();
+    } else {
+      runtime.cubeRot += 5.4 * dt;
+    }
+
+    for (let i = 0; i < runtime.course.orbs.length; i++) {
+      const orb = runtime.course.orbs[i];
+      if (orb.collected) continue;
+      const dx = (px + PLAYER_SIZE / 2) - orb.x, dy = (py + PLAYER_SIZE / 2) - orb.y;
+      if (dx * dx + dy * dy <= (orb.r + 18) * (orb.r + 18)) {
+        orb.collected = true; appState.totalScore += 50; sfxOrb();
+        spawnParticles(orb.x - runtime.worldX, orb.y, themeColors.secondary, 8);
+        setText('stat-score', appState.totalScore.toLocaleString());
+      }
+    }
+    for (let i = 0; i < runtime.course.gates.length; i++) {
+      const g = runtime.course.gates[i];
+      if (!g.cleared && px + PLAYER_SIZE >= g.x) { openGateChallenge(g); return; }
+    }
+    if (runtime.worldX >= lvl.length) handleLevelWin();
+  }
+
+  // Drawing: Abugida look (light track, navy, blue and gold)
+  function drawScene(ctx) {
+    const c = themeColors;
+    const lvl = LEVELS[appState.selectedLevel];
+    ctx.save();
+    if (runtime.shakeTimer > 0) {
+      const mag = 6 * (runtime.shakeTimer / 0.28);
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+    ctx.fillStyle = c.bg; ctx.fillRect(-10, -10, LOGICAL_W + 20, LOGICAL_H + 20);
+
+    ctx.strokeStyle = c.grid; ctx.lineWidth = 1.5;
+    const bgOffset = (runtime.worldX * 0.25) % 320;
+    for (let gx = -bgOffset; gx < LOGICAL_W + 320; gx += 320) {
+      ctx.beginPath(); ctx.arc(gx + 160, 155, 76, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gx + 84, 155); ctx.lineTo(gx + 236, 155); ctx.stroke();
+    }
+
+    ctx.fillStyle = c.panel; ctx.fillRect(0, GROUND_Y, LOGICAL_W, LOGICAL_H - GROUND_Y + 10);
+    const floorOff = runtime.worldX % 60;
+    ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+    for (let fx = -floorOff; fx < LOGICAL_W + 60; fx += 60) { ctx.beginPath(); ctx.moveTo(fx, GROUND_Y); ctx.lineTo(fx, LOGICAL_H); ctx.stroke(); }
+    ctx.strokeStyle = c.primary; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(LOGICAL_W, GROUND_Y); ctx.stroke();
+
+    const finishScreenX = lvl.length - runtime.worldX + PLAYER_SCREEN_X;
+    if (finishScreenX > -60 && finishScreenX < LOGICAL_W + 60) {
+      for (let i = 0; i < 12; i++) {
+        ctx.fillStyle = i % 2 ? c.bg : c.primary; ctx.fillRect(finishScreenX, 70 + i * 20, 13, 20);
+        ctx.fillStyle = i % 2 ? c.primary : c.bg; ctx.fillRect(finishScreenX + 13, 70 + i * 20, 13, 20);
+      }
+      ctx.strokeStyle = c.primary; ctx.lineWidth = 2; ctx.strokeRect(finishScreenX, 70, 26, GROUND_Y - 70);
+      ctx.fillStyle = c.primary; ctx.font = '700 13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('FINISH', finishScreenX + 13, 58); ctx.textAlign = 'start';
+    }
+
+    runtime.course.gates.forEach((g) => {
+      const sx = g.x - runtime.worldX;
+      if (sx < -80 || sx > LOGICAL_W + 80) return;
+      const gateColor = g.cleared ? c.positive : c.secondary;
+      ctx.save();
+      ctx.strokeStyle = gateColor; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(sx + 16, GROUND_Y - 115, 22, 108, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = gateColor;
+      ctx.beginPath(); ctx.arc(sx + 16, GROUND_Y - 115, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '700 13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(g.cleared ? '✓' : String(g.index + 1), sx + 16, GROUND_Y - 114);
+      ctx.fillStyle = gateColor; ctx.textBaseline = 'alphabetic'; ctx.font = '700 12px Inter, sans-serif';
+      ctx.fillText(g.cleared ? 'OK' : 'GATE ' + (g.index + 1), sx + 16, GROUND_Y - 232);
+      ctx.restore();
+    });
+
+    runtime.course.orbs.forEach((orb) => {
+      if (orb.collected) return;
+      const sx = orb.x - runtime.worldX;
+      if (sx < -30 || sx > LOGICAL_W + 30) return;
+      ctx.save();
+      ctx.fillStyle = c.secondaryWash; ctx.strokeStyle = c.secondary; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(sx, orb.y, orb.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = c.secondary; ctx.font = '700 14px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('π', sx, orb.y + 1);
+      ctx.restore();
+    });
+
+    runtime.course.obstacles.forEach((ob) => {
+      const sx = ob.x - runtime.worldX;
+      if (sx + ob.w < -20 || sx > LOGICAL_W + 20) return;
+      if (ob.type === 'spike') {
+        // drawn as a rounded hump; the hit area is the original one
+        ctx.fillStyle = c.primary;
+        ctx.beginPath(); ctx.moveTo(sx, ob.y + ob.h);
+        ctx.ellipse(sx + ob.w / 2, ob.y + ob.h, ob.w / 2, ob.h, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+      } else if (ob.type === 'block') {
+        ctx.fillStyle = c.secondaryWash; ctx.strokeStyle = c.secondary; ctx.lineWidth = 2.5;
+        ctx.fillRect(sx, ob.y, ob.w, ob.h); ctx.strokeRect(sx, ob.y, ob.w, ob.h);
+        ctx.strokeStyle = c.grid; ctx.lineWidth = 1.5; ctx.strokeRect(sx + 8, ob.y + 8, ob.w - 16, ob.h - 16);
+      } else if (ob.type === 'pad') {
+        ctx.fillStyle = c.tertiary; ctx.fillRect(sx, ob.y, ob.w, ob.h);
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(sx + 8, ob.y - 5); ctx.lineTo(sx + ob.w / 2, ob.y - 12); ctx.lineTo(sx + ob.w - 8, ob.y - 5); ctx.stroke();
+      }
+    });
+
+    if (runtime.phase !== 'crashed') {
+      ctx.save();
+      const r = PLAYER_SIZE / 2, cx = PLAYER_SCREEN_X + r, cy = runtime.playerY + r;
+      if (runtime.shield) { ctx.strokeStyle = c.tertiary; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, PLAYER_SIZE * 0.78, 0, Math.PI * 2); ctx.stroke(); }
+      if (runtime.invincibleTimer > 0) ctx.globalAlpha = 0.5; // steady, no blinking
+      ctx.translate(cx, cy); ctx.rotate(runtime.cubeRot);
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = c.primary; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = c.secondary; ctx.fillStyle = c.secondary; ctx.lineWidth = 2;
+      if (appState.cubeSkin === 0) ctx.strokeRect(-7, -7, 14, 14);
+      else if (appState.cubeSkin === 1) { ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.font = '700 18px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('π', 0, 1); }
+      ctx.restore();
+    }
+
+    runtime.particles.forEach((p) => {
+      ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    });
+
+    const pct = Math.min(1, runtime.worldX / lvl.length);
+    ctx.fillStyle = c.grid; ctx.fillRect(24, 14, LOGICAL_W - 48, 5);
+    ctx.fillStyle = c.tertiary; ctx.fillRect(24, 14, (LOGICAL_W - 48) * pct, 5);
+    ctx.restore();
+  }
+
+  function gameLoop(now) {
+    if (!runtime.lastTime) runtime.lastTime = now;
+    const rawDt = (now - runtime.lastTime) / 1000;
+    runtime.lastTime = now;
+    const dt = Math.min(0.04, Math.max(0, rawDt));
+    updatePhysics(dt);
+    const ctx = document.getElementById('game-canvas').getContext('2d');
+    if (ctx) drawScene(ctx);
+    runtime.animId = requestAnimationFrame(gameLoop);
+  }
+
+  // ===========================================================================
+  // 9. MASTERY LOG — an answer appears only after its portal has been played
+  // ===========================================================================
+  function renderMasteryTable() {
+    const tbody = document.getElementById('mastery-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    Object.values(GATES).forEach((g) => {
+      const mastered = appState.masteredGates.includes(g.id);
+      const played = appState.playedGates.includes(g.id);
+      const tr = document.createElement('tr');
+      if (mastered) tr.className = 'is-mastered';
+      const cells = [
+        ['Gate', '<strong>Question ' + g.num + '</strong>'],
+        ['Topic', ''], ['Question', ''], ['Answer', ''],
+        ['Status', '<span class="status-chip ' + (mastered ? 'is-mastered' : '') + '">' + (mastered ? '✓ Mastered' : played ? 'Played · try again' : 'Not played yet') + '</span>']
+      ];
+      cells.forEach(([label, h], i) => {
+        const td = document.createElement('td'); td.dataset.label = label; td.innerHTML = h;
+        if (i === 1) td.textContent = g.topic;
+        if (i === 2) td.textContent = g.prompt;
+        if (i === 3) {
+          if (played) { const code = document.createElement('code'); code.textContent = LETTERS[g.correct] + '. ' + g.choices[g.correct]; td.appendChild(code); }
+          else { const em = document.createElement('span'); em.className = 'answer-hidden'; em.textContent = 'Shown after you play it'; td.appendChild(em); }
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function resetAllProgress(btn) {
+    if (!btn) return;
+    if (btn.dataset.armed !== 'true') {
+      btn.dataset.armed = 'true'; btn.textContent = 'Click Again to Confirm';
+      setTimeout(() => { if (btn.dataset.armed === 'true') { btn.dataset.armed = 'false'; btn.textContent = 'Reset Progress'; } }, 4000);
+      return;
+    }
+    btn.dataset.armed = 'false'; btn.textContent = 'Reset Progress';
+    appState = { selectedLevel: 0, practiceMode: true, slow: true, soundOn: appState.soundOn, cubeSkin: appState.cubeSkin,
+      totalScore: 0, bestStreak: 0, attempts: 1, levelBestPct: LEVELS.map(() => 0), masteredGates: [], playedGates: [] };
+    selectLevel(0);
+  }
+
+  // ===========================================================================
+  // 10. INITIALIZATION
+  // ===========================================================================
+  function initApp() {
+    refreshThemeColors();
+    buildLevelCards();
+    const canvas = document.getElementById('game-canvas');
+    canvas.tabIndex = -1;
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (runtime.phase === 'playing') { runtime.jumpHeld = true; attemptJump(); }
+    });
+    selectLevel(appState.selectedLevel);
+    updateAllUI();
+    cancelAnimationFrame(runtime.animId);
+    runtime.animId = requestAnimationFrame(gameLoop);
+  }
+  initApp();
+</script>
+</body>
+</html>

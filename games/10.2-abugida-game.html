@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <title>10.2 Abugida Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Abugida tokens (replace the NotebookLM Bauhaus palette) */
+      --ab-navy: #14213D; --ab-blue: #2457C5; --ab-gold: #E0A526; --ab-paper: #F6F4EE;
+      --background: #F6F4EE;
+      --surface-container-low: #FFFFFF;
+      --surface-container: #F3F0E8;
+      --surface-container-high: #ECE8DE;
+
+      --on-surface: #14213D;
+      --on-surface-variant: #4A5470;
+
+      --outline: #14213D;
+      --outline-variant: #E3DED2;
+
+      --primary: #14213D;
+      --on-primary: #ffffff;
+      --primary-container: #FBF3DF;
+      --on-primary-container: #14213D;
+      --secondary: #C2412D;
+      --secondary-container: #EEF3FC;
+      --tertiary: #2457C5;
+      --on-tertiary: #ffffff;
+      --tertiary-ink: #8A5A06;
+      --error: #B3261E;
+      --on-error: #ffffff;
+
+      --data-1: #2457C5;
+      --data-2: #E0A526;
+      --data-3: #14213D;
+      --data-4: #C2412D;
+      --data-context: #E3DED2;
+
+      --font-headline: 'Source Serif 4', Georgia, serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-label: 'Inter', system-ui, sans-serif;
+
+      --rounded: 10px;
+      --rounded-lg: 16px;
+      --rounded-full: 999px;
+
+      --border-thick: 1px solid #E3DED2;
+      --border-medium: 1px solid #E3DED2;
+      --offset-shadow: 0 1px 2px rgba(20,33,61,.06), 0 8px 24px rgba(20,33,61,.07);
+      --offset-shadow-sm: 0 1px 2px rgba(20,33,61,.08);
+      --rule-heavy: 1.5px solid #14213D;
+
+      --positive: #126B3F;
+      --on-positive: #ffffff;
+      --positive-tint: #E4F2EC;
+      --warning: #8A5A06;
+      --warning-tint: #FBF3DF;
+      --error-tint: #FDECEA;
+      --focus: #2457C5;
+
+      /* Type scale — Focused Tool */
+      --display-size: clamp(1.85rem, 1.4rem + 1.8vw, 2.75rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.65rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Bauhaus Hero Header */
+    .hero-block {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      border-bottom: var(--rule-heavy);
+      padding-bottom: var(--space-lg);
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .hero-title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-xs);
+      box-decoration-break: clone;
+    }
+
+    .hero-lede {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+    }
+
+    /* Player HUD Panel */
+    .hud-panel {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .hud-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .hud-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      border-top: var(--border-medium);
+      padding-top: var(--space-sm);
+    }
+
+    .hud-stat {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .stat-value {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .xp-track-wrap {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .xp-track-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .xp-track {
+      height: 18px;
+      border: var(--border-medium);
+      background: var(--surface-container-high);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--positive);
+      transition: width var(--dur-short) var(--ease-out);
+      border-right: 2px solid var(--outline);
+    }
+
+    /* Section Openings (Bauhaus Treatment 3) */
+    .section-open {
+      --section-accent: var(--tertiary);
+      border-top: var(--space-sm) solid var(--section-accent);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-open.accent-red { --section-accent: var(--secondary); }
+    .section-open.accent-yellow { --section-accent: var(--primary-container); }
+    .section-open.accent-black { --section-accent: var(--primary); }
+
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .section-kicker.blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .section-kicker.yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .section-subtitle {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+    }
+
+    /* Bauhaus Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .btn-blue:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-emerald {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+    .btn-emerald:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Mode Tabs (Bauhaus Nav Row) */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .mode-tab {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: var(--offset-shadow-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .mode-tab:hover {
+      background: var(--surface-container-high);
+    }
+    .mode-tab.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    /* Workbench Asymmetric Layout */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .block-card {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+
+    .workbench-canvas-card {
+      container-type: inline-size;
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--border-medium);
+      padding-bottom: var(--space-sm);
+    }
+
+    .canvas-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+
+    .arc-kind-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--border-medium);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .arc-kind-tag.is-semi {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+    .arc-kind-tag.is-major {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .svg-stage {
+      width: 100%;
+      min-height: 320px;
+      background: var(--surface-container);
+      border: var(--border-medium);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .drag-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .preset-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Telemetry & Controls Panel */
+    .telemetry-card {
+      display: grid;
+      gap: var(--space-md);
+      container-type: inline-size;
+    }
+
+    .hero-readout {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-thick);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .hero-readout-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-readout-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-readout-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .secondary-readouts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .mini-metric {
+      border: var(--border-medium);
+      background: var(--surface-container);
+      padding: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .mini-metric-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .controls-stack {
+      display: grid;
+      gap: var(--space-md);
+      border-top: var(--border-medium);
+      padding-top: var(--space-md);
+    }
+
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      display: block;
+    }
+
+    .slider-number-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 44px;
+      accent-color: var(--tertiary);
+      cursor: pointer;
+    }
+
+    .num-input, .text-input, .select-input {
+      min-height: 44px;
+      width: 100%;
+      padding: var(--space-xs) var(--space-sm);
+      border: none;
+      border-bottom: var(--border-thick);
+      border-radius: 0;
+      background: var(--surface-container);
+      font-family: var(--font-label);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .num-input:focus, .text-input:focus, .select-input:focus {
+      border-bottom-color: var(--tertiary);
+      background: var(--surface-container-low);
+    }
+
+    .select-input {
+      padding-right: var(--space-lg);
+      cursor: pointer;
+    }
+
+    .formula-box {
+      border: var(--border-medium);
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .formula-line {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .trap-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border: var(--border-medium);
+      padding: var(--space-sm);
+      background: var(--surface-container);
+    }
+
+    .trap-alert {
+      border-left: 6px solid var(--error);
+      background: var(--error-tint);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      display: none;
+    }
+    .trap-alert.visible {
+      display: block;
+    }
+
+    /* Quest Campaign Layout */
+    .quest-arena-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .quest-map-panel {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .quest-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .quest-node {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .quest-node:hover {
+      background: var(--surface-container-high);
+      transform: translateX(2px);
+    }
+    .quest-node.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .quest-node.solved {
+      border-left: 6px solid var(--positive);
+    }
+
+    .quest-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .quest-node.solved .quest-num {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+
+    .quest-node-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      line-height: 1.2;
+    }
+
+    .quest-node-tier {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .quest-status-mark {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--positive);
+    }
+
+    /* Active Quest Card */
+    .quest-card {
+      container-type: inline-size;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .quest-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--border-thick);
+      padding-bottom: var(--space-md);
+    }
+
+    .quest-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .quest-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--border-medium);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+
+    .quest-reward-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--border-medium);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .quest-body-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .quest-diagram-box {
+      border: var(--border-medium);
+      background: var(--surface-container);
+      padding: var(--space-sm);
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .quest-diagram-box svg {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      display: block;
+    }
+
+    .quest-prompt-col {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .quest-story {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    .quest-question {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+
+    .answer-fields {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .answer-row-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-block {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .pi-helper-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .choice-stack {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .choice-option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-medium);
+      background: var(--surface-container);
+      cursor: pointer;
+      font-size: 0.9375rem;
+      text-align: left;
+    }
+    .choice-option.selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    .quest-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .feedback-banner {
+      border: var(--border-thick);
+      padding: var(--space-md);
+      display: none;
+      gap: var(--space-xs);
+    }
+    .feedback-banner.visible {
+      display: grid;
+    }
+    .feedback-banner.is-correct {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+    }
+    .feedback-banner.is-wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+    }
+    .feedback-banner.is-hint {
+      background: var(--warning-tint);
+      border-color: var(--warning);
+    }
+
+    .worked-box {
+      border-top: var(--border-thick);
+      padding-top: var(--space-md);
+      display: none;
+      gap: var(--space-sm);
+    }
+    .worked-box.visible {
+      display: grid;
+    }
+
+    .worked-steps {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+    }
+
+    /* Reference Codex & Table */
+    .codex-table-wrap {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      overflow-x: auto;
+    }
+
+    table.codex-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .codex-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--border-thick);
+    }
+    .codex-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    .codex-table td.mono-cell {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .summary-card {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .summary-card.featured {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .summary-card h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .summary-card ul {
+      margin: 0;
+      padding-left: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Footer */
+    .footer-rule {
+      border-top: var(--rule-heavy);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* SVG styling via classes */
+    .svg-grid-line { stroke: var(--outline-variant); stroke-width: 1; }
+    .svg-circle-track { fill: var(--surface-container-low); stroke: var(--outline); stroke-width: 4; }
+    .svg-rail-dashes { fill: none; stroke: var(--data-context); stroke-width: 8; stroke-dasharray: 4 10; }
+    .svg-arc-minor { fill: none; stroke: var(--data-1); stroke-width: 10; stroke-linecap: butt; }
+    .svg-arc-major { fill: none; stroke: var(--data-2); stroke-width: 7; stroke-linecap: butt; opacity: 0.85; }
+    .svg-arc-second { fill: none; stroke: var(--positive); stroke-width: 10; stroke-linecap: butt; }
+    .svg-radius-line { stroke: var(--outline); stroke-width: 3; }
+    .svg-diameter-warn { stroke: var(--error); stroke-width: 3; stroke-dasharray: 7 5; }
+    .svg-sector-fill { fill: var(--primary-container); opacity: 0.38; }
+    .svg-point-box { fill: var(--primary-container); stroke: var(--outline); stroke-width: 2.5; }
+    .svg-point-drag { fill: var(--secondary); stroke: var(--outline); stroke-width: 2.5; cursor: grab; }
+    .svg-point-drag-c { fill: var(--positive); stroke: var(--outline); stroke-width: 2.5; cursor: grab; }
+    .svg-center-beacon { fill: var(--tertiary); stroke: var(--outline); stroke-width: 2.5; }
+    .svg-label {
+      font-family: var(--font-label);
+      font-size: 13px;
+      font-weight: 700;
+      fill: var(--on-surface);
+    }
+    .svg-label-badge {
+      fill: var(--surface-container-low);
+      stroke: var(--outline);
+      stroke-width: 2;
+    }
+    .svg-label-badge-yellow {
+      fill: var(--primary-container);
+      stroke: var(--outline);
+      stroke-width: 2;
+    }
+
+    /* Container Queries & Mobile Breakpoint */
+    @container (max-width: 520px) {
+      .quest-body-split {
+        grid-template-columns: 1fr;
+      }
+      .secondary-readouts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero-block,
+      .workbench-grid,
+      .quest-arena-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      .quest-body-split {
+        grid-template-columns: 1fr;
+      }
+      .hud-stats {
+        grid-template-columns: 1fr;
+      }
+      .slider-number-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ===== Abugida look and feel (layout and behaviour unchanged) ===== */
+    body { background: var(--background); }
+    .page-grid { max-width: 1240px; }
+    .ab-bar { background: #14213D; color: #fff; }
+    .ab-bar-in { max-width: 1240px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+    .ab-brand { display: flex; align-items: center; gap: 10px; }
+    .ab-brand img { width: 24px; height: auto; filter: brightness(0) invert(1); }
+    .ab-word { display: flex; flex-direction: column; line-height: 1; }
+    .ab-word b { font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; font-weight: 700; }
+    .ab-word span { font-size: 9px; font-weight: 600; letter-spacing: .32em; color: #E0A526; margin-top: 3px; }
+    .ab-crumb { font-size: 13px; color: #C9D3E8; }
+    .ab-footer { max-width: 1240px; margin: 0 auto; padding: var(--space-lg); border-top: 1px solid var(--outline-variant); color: var(--ab-navy); font-size: .9rem; }
+    .ico { width: 16px; height: 16px; flex: none; }
+
+    .hero-block { border-bottom: 0; }
+    .btn, .mode-tab, .choice-option, .quest-node { -webkit-tap-highlight-color: transparent; }
+    .hero-kicker { background: none; padding: 0; color: var(--tertiary-ink); letter-spacing: .08em; font-weight: 600; }
+    .hero-title { color: var(--ab-navy); letter-spacing: -.02em; }
+    .hero-subtitle { margin: var(--space-sm) 0; color: var(--ab-blue); font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem); font-weight: 600; }
+
+    .hud-panel, .block-card, .quest-map-panel, .quest-card, .summary-card, .codex-table-wrap {
+      background: #fff; border: 1px solid var(--outline-variant); border-radius: var(--rounded-lg); box-shadow: var(--offset-shadow); }
+    .codex-table-wrap { overflow: hidden; }
+    .rank-badge { background: var(--primary-container); color: var(--tertiary-ink); border: 1px solid var(--ab-gold); border-radius: 999px; padding: 4px 12px; }
+    .stat-value, .mini-metric-val { color: var(--ab-navy); }
+    .xp-track { border: 0; background: var(--surface-container); border-radius: 999px; overflow: hidden; }
+    .xp-fill { background: var(--ab-gold); border-right: 0; border-radius: 999px; }
+
+    .section-open, .section-open.accent-red, .section-open.accent-yellow, .section-open.accent-black { border-top: 1.5px solid var(--ab-navy); }
+    .section-kicker, .section-kicker.blue, .section-kicker.yellow { background: none; color: var(--tertiary-ink); padding: 0; letter-spacing: .08em; font-weight: 600; }
+    .section-title, .canvas-title, .quest-question, .summary-card h3 { color: var(--ab-navy); }
+
+    .btn { border: 1.5px solid var(--outline-variant); border-radius: 999px; box-shadow: none; text-transform: none; letter-spacing: 0; font-weight: 600; font-size: .92rem; background: #fff; }
+    .btn:hover:not(:disabled) { transform: none; border-color: var(--ab-blue); box-shadow: none; }
+    .btn:active:not(:disabled) { transform: none; }
+    .btn-primary { background: var(--ab-blue); border-color: var(--ab-blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1C47A6; border-color: #1C47A6; color: #fff; }
+    .btn-blue { background: var(--ab-navy); border-color: var(--ab-navy); color: #fff; }
+    .btn-blue:hover:not(:disabled) { background: #22335C; border-color: #22335C; color: #fff; }
+    .mode-tab { border: 1.5px solid var(--outline-variant); border-radius: 999px; box-shadow: none; text-transform: none; letter-spacing: 0; font-weight: 600; background: #fff; }
+    .mode-tab:hover { transform: none; border-color: var(--ab-blue); }
+    .mode-tab.active { background: var(--secondary-container); border-color: var(--ab-blue); color: var(--ab-blue); transform: none; }
+
+    .canvas-header, .quest-card-head { border-bottom: 1px solid var(--outline-variant); }
+    .arc-kind-tag, .quest-tag, .quest-reward-tag { border: 0; border-radius: 999px; padding: 3px 12px; letter-spacing: .04em; }
+    .quest-reward-tag { color: var(--tertiary-ink); }
+    .svg-stage, .quest-diagram-box, .mini-metric, .formula-box, .trap-toggle-row { border: 1px solid var(--outline-variant); border-radius: var(--rounded); }
+    .svg-stage { background: #fff; }
+    .hero-readout { background: var(--primary-container); border: 1px solid var(--outline-variant); border-left: 5px solid var(--ab-gold); border-radius: var(--rounded); }
+    .hero-readout-value { color: var(--ab-navy); }
+    .controls-stack, .hud-stats { border-top: 1px solid var(--outline-variant); }
+    input[type="range"] { accent-color: var(--ab-blue); }
+    .num-input, .text-input, .select-input { border: 1.5px solid var(--outline-variant); border-radius: var(--rounded); background: #fff; padding: .4rem .6rem; }
+    .num-input:focus, .text-input:focus, .select-input:focus { border-color: var(--ab-blue); }
+    .trap-alert { border-radius: 0 var(--rounded) var(--rounded) 0; }
+
+    .quest-node { border: 1px solid var(--outline-variant); border-radius: var(--rounded); background: #fff; }
+    .quest-node:hover { border-color: var(--ab-blue); transform: none; }
+    .quest-node.active { background: var(--secondary-container); border-color: var(--ab-blue); box-shadow: none; }
+    .quest-node.solved { border-left: 5px solid var(--positive); }
+    .quest-num { border-radius: 50%; }
+    .choice-option { border: 1.5px solid var(--outline-variant); border-radius: var(--rounded); background: #fff; color: var(--on-surface); }
+    .choice-option:hover { border-color: var(--ab-blue); }
+    .choice-option.selected { background: var(--secondary-container); border-color: var(--ab-blue); color: var(--ab-navy); }
+    .choice-letter { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ab-navy); color: #fff; font-weight: 700; font-size: .82rem; }
+    .choice-option.selected .choice-letter { background: var(--ab-blue); }
+    .feedback-banner { border: 1px solid var(--outline-variant); border-left-width: 5px; border-radius: var(--rounded); }
+    .worked-box { border-top: 1px solid var(--outline-variant); }
+    .worked-review { margin: var(--space-sm) 0 0; color: var(--ab-blue); font-weight: 600; }
+    .worked-steps { white-space: pre-line; }
+
+    .codex-table th { border-bottom: 1.5px solid var(--ab-navy); }
+    .summary-card.featured { background: var(--primary-container); border-color: var(--ab-gold); }
+
+    .svg-circle-track { fill: #fff; stroke: var(--ab-navy); stroke-width: 3; }
+    .svg-sector-fill { fill: var(--ab-gold); opacity: .28; }
+    .svg-point-box, .svg-point-drag, .svg-point-drag-c, .svg-center-beacon { rx: 20px; ry: 20px; }
+    .svg-point-box { fill: var(--ab-gold); stroke: var(--ab-navy); stroke-width: 2; }
+    .svg-center-beacon { fill: var(--ab-navy); stroke: var(--ab-navy); stroke-width: 2; }
+    .svg-label-badge, .svg-label-badge-yellow { rx: 6px; ry: 6px; stroke: var(--outline-variant); stroke-width: 1.5; }
+    .svg-label-badge-yellow { fill: var(--primary-container); stroke: var(--ab-gold); }
+    @media (max-width: 640px) { .ab-bar-in { padding: 10px 16px; } }
+  </style>
+</head>
+<body>
+  <div class="ab-bar"><div class="ab-bar-in"><div class="ab-brand" aria-label="Abugida Learning"><img src="data:image/png;base64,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" alt=""><span class="ab-word"><b>Abugida</b><span>LEARNING</span></span></div><span class="ab-crumb">Geometry · Unit 10 · Lesson 10.2 · Abugida Game</span></div></div>
+  <div class="page-grid">
+
+    <!-- HERO & PLAYER HUD -->
+    <header class="hero-block">
+      <div>
+        <span class="hero-kicker">Unit 10 · Lesson 10.2 · Interactive Quest</span>
+        <h1 class="hero-title">10.2 Abugida Game</h1>
+        <p class="hero-subtitle">Rail &amp; Arc Forge · Central Angles and Arc Measures</p>
+        <p class="hero-lede">
+          Ride the rail around the circle and clear all 10 Lesson 10.2 Practice Quests to earn XP, gems and ranks. Practice only: not graded, and nothing is saved.
+        </p>
+      </div>
+
+      <section class="hud-panel" aria-label="Player progress">
+        <div class="hud-top-row">
+          <span class="rank-badge" id="hud-rank">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 2a6 6 0 0 1 6 6" fill="none" stroke="#2457C5" stroke-width="2.5"/></svg>
+            <span id="hud-rank-text">Rail Apprentice</span>
+          </span>
+          <div class="hud-actions">
+            <button type="button" class="btn btn-sm" id="sfx-toggle-btn" onclick="toggleSfx()" aria-pressed="true">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+              <span id="sfx-label">SFX On</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="reset-btn" onclick="handleResetProgress(this)">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-stats">
+          <div class="hud-stat">
+            <span class="stat-label">Gems</span>
+            <span class="stat-value" id="hud-emeralds">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="stat-label">Streak</span>
+            <span class="stat-value" id="hud-streak">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="stat-label">Quests</span>
+            <span class="stat-value" id="hud-quests">0 / 10</span>
+          </div>
+        </div>
+
+        <div class="xp-track-wrap">
+          <div class="xp-track-meta">
+            <span>XP LEVEL PROGRESS</span>
+            <span id="hud-xp-text">0 / 300 XP</span>
+          </div>
+          <div class="xp-track" role="progressbar" aria-valuemin="0" aria-valuemax="300" aria-valuenow="0" id="hud-xp-bar">
+            <div class="xp-fill" id="hud-xp-fill"></div>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <!-- SECTION 2: 10-QUEST CAMPAIGN + FORGE DRILL -->
+    <section class="section-open accent-red" aria-labelledby="quest-heading">
+      <div class="section-header-row">
+        <div>
+          <span class="section-kicker">Practice Quests</span>
+          <h2 class="section-title" id="quest-heading">10-Stage Rail Quest Campaign</h2>
+          <p class="section-subtitle">
+            Solve all 10 Lesson 10.2 Practice Questions—from foundational central angles to the Final Station—or run a Forge Drill that mixes them up.
+          </p>
+        </div>
+        <button type="button" class="btn btn-blue" id="btn-endless" onclick="activateEndlessMode()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/></svg>
+          Forge Drill
+        </button>
+      </div>
+
+      <div class="quest-arena-grid">
+        <!-- Left: Quest Selector List -->
+        <aside class="quest-map-panel" aria-label="Quest Stages">
+          <span class="stat-label">Rail Quest Map</span>
+          <div class="quest-list" id="quest-list">
+            <!-- Populated by JS -->
+          </div>
+        </aside>
+
+        <!-- Right: Active Quest Arena -->
+        <div class="quest-card" id="quest-card">
+          <div class="quest-card-head">
+            <div class="quest-badges">
+              <span class="quest-tag" id="q-tier-tag">Quest 1 · Foundational</span>
+              <span class="quest-reward-tag" id="q-reward-tag">+20 XP · 1 Gem</span>
+            </div>
+            <div class="quest-badges">
+              <button type="button" class="btn btn-sm" id="q-prev-btn" onclick="prevQuest()">Prev</button>
+              <button type="button" class="btn btn-sm" id="q-next-btn" onclick="nextQuest()">Next</button>
+            </div>
+          </div>
+
+          <div class="quest-body-split">
+            <div class="quest-diagram-box" id="q-diagram-box">
+              <!-- Dynamic SVG rendered per quest -->
+            </div>
+
+            <div class="quest-prompt-col">
+              <p class="quest-story" id="q-story"></p>
+              <h3 class="quest-question" id="q-prompt"></h3>
+
+              <div class="answer-fields" id="q-answer-fields">
+                <!-- Dynamic input fields rendered per quest -->
+              </div>
+
+              <div class="quest-action-row">
+                <button type="button" class="btn btn-primary" id="q-submit-btn" onclick="checkQuestAnswer()">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-8.5 8.5a2.12 2.12 0 0 1-3-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg>
+                  Forge Answer
+                </button>
+                <button type="button" class="btn" id="q-hint-btn" onclick="toggleQuestHint()">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+                  Hint
+                </button>
+              </div>
+
+              <div class="feedback-banner" id="q-feedback" role="status" aria-live="polite">
+                <strong id="q-feedback-title"></strong>
+                <span id="q-feedback-body"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="worked-box" id="q-worked-box">
+            <span class="stat-label">Worked Solution</span>
+            <ol class="worked-steps" id="q-worked-steps"></ol>
+            <p class="worked-review" id="q-review-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+  <footer class="ab-footer"><strong>ABUGIDA — One School. One Connected System.</strong></footer>
+  <script>
+    /* ============================================================
+       STATE & CONSTANTS (All strings use backtick template literals)
+       ============================================================ */
+    const QUESTS = [
+  {
+    "id": 1,
+    "tier": "Foundational",
+    "title": "Central Switch",
+    "xp": 20,
+    "emeralds": 1,
+    "story": "Rail stop 1 of 10.",
+    "prompt": "A central angle measures 64°. What is the measure of its arc?",
+    "type": "choice",
+    "choices": [
+      {
+        "id": "A",
+        "label": "32°"
+      },
+      {
+        "id": "B",
+        "label": "64°"
+      },
+      {
+        "id": "C",
+        "label": "128°"
+      },
+      {
+        "id": "D",
+        "label": "296°"
+      }
+    ],
+    "expectedChoice": "B",
+    "answerText": "B. 64°",
+    "fields": [],
+    "hint": "Look back at the Lesson Notes: 10.2 New ideas · Arcs and central angles.",
+    "steps": [
+      "The arc measure equals the central angle.",
+      "Arc = 64°"
+    ],
+    "solution": "The arc measure equals the central angle.\nArc = 64°",
+    "review": "10.2 New ideas · Arcs and central angles",
+    "diagram": {
+      "kind": "central",
+      "angle": 64
+    }
+  },
+  {
+    "id": 2,
+    "tier": "Foundational",
+    "title": "Long Way Around",
+    "xp": 20,
+    "emeralds": 1,
+    "story": "Rail stop 2 of 10.",
+    "prompt": "A minor arc measures 115°. What is the measure of the major arc?",
+    "type": "choice",
+    "choices": [
+      {
+        "id": "A",
+        "label": "65°"
+      },
+      {
+        "id": "B",
+        "label": "115°"
+      },
+      {
+        "id": "C",
+        "label": "245°"
+      },
+      {
+        "id": "D",
+        "label": "295°"
+      }
+    ],
+    "expectedChoice": "C",
+    "answerText": "C. 245°",
+    "fields": [],
+    "hint": "Look back at the Lesson Notes: 10.2 Worked Examples · Minor and major arcs.",
+    "steps": [
+      "The major arc is the rest of the circle.",
+      "360° − 115° = 245°"
+    ],
+    "solution": "The major arc is the rest of the circle.\n360° − 115° = 245°",
+    "review": "10.2 Worked Examples · Minor and major arcs",
+    "diagram": {
+      "kind": "central",
+      "angle": 115,
+      "showMajorQ": true
+    }
+  },
+  {
+    "id": 3,
+    "tier": "Foundational",
+    "title": "Half-Loop Station",
+    "xp": 25,
+    "emeralds": 1,
+    "story": "Rail stop 3 of 10.",
+    "prompt": "What is the measure of a semicircle?",
+    "type": "choice",
+    "choices": [
+      {
+        "id": "A",
+        "label": "90°"
+      },
+      {
+        "id": "B",
+        "label": "180°"
+      },
+      {
+        "id": "C",
+        "label": "270°"
+      },
+      {
+        "id": "D",
+        "label": "360°"
+      }
+    ],
+    "expectedChoice": "B",
+    "answerText": "B. 180°",
+    "fields": [],
+    "hint": "Look back at the Lesson Notes: 10.2 New ideas · Arcs and central angles.",
+    "steps": [
+      "A semicircle is half of the circle.",
+      "360° ÷ 2 = 180°"
+    ],
+    "solution": "A semicircle is half of the circle.\n360° ÷ 2 = 180°",
+    "review": "10.2 New ideas · Arcs and central angles",
+    "diagram": {
+      "kind": "semi"
+    }
+  },
+  {
+    "id": 4,
+    "tier": "Procedural",
+    "title": "Junction Join",
+    "xp": 25,
+    "emeralds": 2,
+    "story": "Rail stop 4 of 10.",
+    "prompt": "m(arc AB) = 35° and m(arc BC) = 95°, with B on arc AC. Find m(arc AC).",
+    "type": "choice",
+    "choices": [
+      {
+        "id": "A",
+        "label": "60°"
+      },
+      {
+        "id": "B",
+        "label": "95°"
+      },
+      {
+        "id": "C",
+        "label": "130°"
+      },
+      {
+        "id": "D",
+        "label": "230°"
+      }
+    ],
+    "expectedChoice": "C",
+    "answerText": "C. 130°",
+    "fields": [],
+    "hint": "Look back at the Lesson Notes: 10.2 Worked Examples · Arc addition.",
+    "steps": [
+      "Use Arc Addition.",
+      "m(arc AC) = 35° + 95° = 130°"
+    ],
+    "solution": "Use Arc Addition.\nm(arc AC) = 35° + 95° = 130°",
+    "review": "10.2 Worked Examples · Arc addition",
+    "diagram": {
+      "kind": "addition",
+      "a1": 35,
+      "a2": 95
+    }
+  },
+  {
+    "id": 5,
+    "tier": "Procedural",
+    "title": "Quarter Curve",
+    "xp": 25,
+    "emeralds": 2,
+    "story": "Rail stop 5 of 10.",
+    "prompt": "A circle has r = 6. Find the length of an arc of 90°, in terms of π.",
+    "type": "choice",
+    "choices": [
+      {
+        "id": "A",
+        "label": "3π"
+      },
+      {
+        "id": "B",
+        "label": "6π"
+      },
+      {
+        "id": "C",
+        "label": "9π"
+      },
+      {
+        "id": "D",
+        "label": "12π"
+      }
+    ],
+    "expectedChoice": "A",
+    "answerText": "A. 3π",
+    "fields": [],
+    "hint": "Look back at the Lesson Notes: 10.2 Worked Examples · Arc length.",
+    "steps": [
+      "90 ÷ 360 = 1/4, and C = 2π(6) = 12π.",
+      "Arc length = (1/4)(12π) = 3π"
+    ],
+    "solution": "90 ÷ 360 = 1/4, and C = 2π(6) = 12π.\nArc length = (1/4)(12π) = 3π",
+    "review": "10.2 Worked Examples · Arc length",
+    "diagram": {
+      "kind": "length",
+      "angle": 90,
+      "radiusLabel": "6"
+    }
+  },
+  {
+    "id": 6,
+    "tier": "Procedural",
+    "title": "Short Spur",
+    "xp": 30,
+    "emeralds": 2,
+    "story": "Rail stop 6 of 10.",
+    "prompt": "A circle has r = 10. Find the length of a 36° arc, in terms of π.",
+    "type": "choice",
+    "choices": [
+      {
+        "id": "A",
+        "label": "π"
+      },
+      {
+        "id": "B",
+        "label": "2π"
+      },
+      {
+        "id": "C",
+        "label": "10π"
+      },
+      {
+        "id": "D",
+        "label": "20π"
+      }
+    ],
+    "expectedChoice": "B",
+    "answerText": "B. 2π",
+    "fields": [],
+    "hint": "Look back at the Lesson Notes: 10.2 Worked Examples · Arc length.",
+    "steps": [
+      "36 ÷ 360 = 1/10, and C = 2π(10) = 20π.",
+      "Arc length = (1/10)(20π) = 2π"
+    ],
+    "solution": "36 ÷ 360 = 1/10, and C = 2π(10) = 20π.\nArc length = (1/10)(20π) = 2π",
+    "review": "10.2 Worked Examples · Arc length",
+    "diagram": {
+      "kind": "length",
+      "angle": 36,
+      "radiusLabel": "10"
+    }
+  },
+  {
+    "id": 7,
+    "tier": "Procedural",
+    "title": "Reverse Signal",
+    "xp": 35,
+    "emeralds": 3,
+    "story": "Rail stop 7 of 10.",
+    "prompt": "A circle has r = 9 and an arc length of 6π. Find the arc measure.",
+    "type": "choice",
+    "choices": [
+      {
+        "id": "A",
+        "label": "60°"
+      },
+      {
+        "id": "B",
+        "label": "90°"
+      },
+      {
+        "id": "C",
+        "label": "120°"
+      },
+      {
+        "id": "D",
+        "label": "240°"
+      }
+    ],
+    "expectedChoice": "C",
+    "answerText": "C. 120°",
+    "fields": [],
+    "hint": "Look back at the Lesson Notes: 10.2 Worked Examples · Working backward.",
+    "steps": [
+      "C = 2π(9) = 18π.",
+      "The arc is 6π ÷ 18π = 1/3 of the circle.",
+      "Arc = (1/3)(360°) = 120°"
+    ],
+    "solution": "C = 2π(9) = 18π.\nThe arc is 6π ÷ 18π = 1/3 of the circle.\nArc = (1/3)(360°) = 120°",
+    "review": "10.2 Worked Examples · Working backward",
+    "diagram": {
+      "kind": "backward",
+      "radiusLabel": "9",
+      "arcLenLabel": "6π"
+    }
+  },
+  {
+    "id": 8,
+    "tier": "Multi-Step",
+    "title": "Three-Track Ring",
+    "xp": 30,
+    "emeralds": 2,
+    "story": "Rail stop 8 of 10.",
+    "prompt": "Three arcs measure x, 3x and 5x and fill the circle. Find x.",
+    "type": "choice",
+    "choices": [
+      {
+        "id": "A",
+        "label": "30°"
+      },
+      {
+        "id": "B",
+        "label": "40°"
+      },
+      {
+        "id": "C",
+        "label": "45°"
+      },
+      {
+        "id": "D",
+        "label": "60°"
+      }
+    ],
+    "expectedChoice": "B",
+    "answerText": "B. 40°",
+    "fields": [],
+    "hint": "Look back at the Lesson Notes: 10.2 Worked Examples · Arc addition.",
+    "steps": [
+      "The arcs add to 360°.",
+      "x + 3x + 5x = 9x = 360, so x = 40"
+    ],
+    "solution": "The arcs add to 360°.\nx + 3x + 5x = 9x = 360, so x = 40",
+    "review": "10.2 Worked Examples · Arc addition",
+    "diagram": {
+      "kind": "tri",
+      "angles": [
+        40,
+        120,
+        200
+      ],
+      "labels": [
+        "x",
+        "3x",
+        "5x"
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "tier": "Application",
+    "title": "Wheel Rim Run",
+    "xp": 35,
+    "emeralds": 3,
+    "story": "Rail stop 9 of 10.",
+    "prompt": "A wheel with radius 14 in. turns through 45°. To the nearest tenth, how far does a point on the rim travel?",
+    "type": "choice",
+    "choices": [
+      {
+        "id": "A",
+        "label": "5.5 in."
+      },
+      {
+        "id": "B",
+        "label": "11.0 in."
+      },
+      {
+        "id": "C",
+        "label": "22.0 in."
+      },
+      {
+        "id": "D",
+        "label": "87.96 in."
+      }
+    ],
+    "expectedChoice": "B",
+    "answerText": "B. 11.0 in.",
+    "fields": [],
+    "hint": "Look back at the Lesson Notes: 10.2 Worked Examples · Arc length.",
+    "steps": [
+      "45 ÷ 360 = 1/8, and C = 2π(14) = 28π.",
+      "Arc length = (1/8)(28π) = 3.5π ≈ 11.0 in."
+    ],
+    "solution": "45 ÷ 360 = 1/8, and C = 2π(14) = 28π.\nArc length = (1/8)(28π) = 3.5π ≈ 11.0 in.",
+    "review": "10.2 Worked Examples · Arc length",
+    "diagram": {
+      "kind": "length",
+      "angle": 45,
+      "radiusLabel": "14 in."
+    }
+  },
+  {
+    "id": 10,
+    "tier": "Final Challenge",
+    "title": "Final Station",
+    "xp": 45,
+    "emeralds": 5,
+    "story": "Rail stop 10 of 10.",
+    "prompt": "Which statement is true?",
+    "type": "choice",
+    "choices": [
+      {
+        "id": "A",
+        "label": "Arc measure is a distance."
+      },
+      {
+        "id": "B",
+        "label": "Arc length is measured in degrees."
+      },
+      {
+        "id": "C",
+        "label": "Arc measure equals the central angle."
+      },
+      {
+        "id": "D",
+        "label": "Arc length does not depend on the radius."
+      }
+    ],
+    "expectedChoice": "C",
+    "answerText": "C. Arc measure equals the central angle.",
+    "fields": [],
+    "hint": "Look back at the Lesson Notes: 10.2 New ideas · Arcs and central angles.",
+    "steps": [
+      "Arc measure is an angle equal to the central angle.",
+      "Arc length is a distance, and it grows with the radius."
+    ],
+    "solution": "Arc measure is an angle equal to the central angle.\nArc length is a distance, and it grows with the radius.",
+    "review": "10.2 New ideas · Arcs and central angles",
+    "diagram": {
+      "kind": "concept"
+    }
+  }
+];
+
+    const RANKS = [
+      { minXp: 0, name: `Rail Apprentice` },
+      { minXp: 60, name: `Track Builder` },
+      { minXp: 130, name: `Arc Surveyor` },
+      { minXp: 210, name: `Circle Architect` },
+      { minXp: 280, name: `Master Engineer` }
+    ];
+
+    let appState = {
+      wbMode: `central`,
+      angleAB: 70,
+      angleBC: 80,
+      radius: 9,
+      piMult: 4,
+      diameterTrap: false,
+      activeQuestIndex: 0,
+      endlessActive: false,
+      endlessQuest: null,
+      solvedIds: [],
+      xp: 0,
+      emeralds: 0,
+      streak: 0,
+      sfxEnabled: true
+    };
+
+    let selectedChoice = ``;
+    let draggingHandle = null;
+    let audioCtx = null;
+
+    /* ============================================================
+       WEB AUDIO CHIME (Pure synthesized Web Audio API, optional)
+       ============================================================ */
+    function playTone(freq, durSec, type) {
+      if (!appState.sfxEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || `square`;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durSec);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + durSec);
+      } catch (e) {
+        /* Audio blocked or unavailable */
+      }
+    }
+
+    function playSuccessChime() {
+      playTone(523.25, 0.09, `square`);
+      setTimeout(function() { playTone(659.25, 0.09, `square`); }, 80);
+      setTimeout(function() { playTone(783.99, 0.16, `square`); }, 160);
+    }
+
+    function playErrorBuzz() {
+      playTone(196, 0.14, `sawtooth`);
+      setTimeout(function() { playTone(146.83, 0.18, `sawtooth`); }, 110);
+    }
+
+    /* ============================================================
+       STATE (kept in memory only)
+       ============================================================ */
+    function persistAppState() {
+      /* Nothing is saved: progress lives only while the page is open. */
+    }
+
+    /* ============================================================
+       MATH & SVG HELPERS
+       ============================================================ */
+    function gcd(a, b) {
+      let x = Math.abs(Math.round(a));
+      let y = Math.abs(Math.round(b));
+      while (y) {
+        const t = y;
+        y = x % y;
+        x = t;
+      }
+      return x || 1;
+    }
+
+    function formatFraction(num, den) {
+      const g = gcd(num, den);
+      const n = Math.round(num / g);
+      const d = Math.round(den / g);
+      if (d === 1) return `${n}`;
+      return `${n}/${d}`;
+    }
+
+    function formatPiCoeff(num, den) {
+      const g = gcd(num, den);
+      const n = Math.round(num / g);
+      const d = Math.round(den / g);
+      if (n === 0) return `0`;
+      if (d === 1) {
+        return n === 1 ? `π` : `${n}π`;
+      }
+      return n === 1 ? `π/${d}` : `${n}π/${d}`;
+    }
+
+    function degToPoint(cx, cy, r, deg) {
+      const rad = (deg * Math.PI) / 180;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy - r * Math.sin(rad)
+      };
+    }
+
+    function buildArcPath(cx, cy, r, startDeg, endDeg) {
+      const span = ((endDeg - startDeg) % 360 + 360) % 360;
+      if (span === 0) return ``;
+      const p1 = degToPoint(cx, cy, r, startDeg);
+      const p2 = degToPoint(cx, cy, r, endDeg);
+      const largeArc = span > 180 ? 1 : 0;
+      return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 0 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    }
+
+    function buildSectorPath(cx, cy, r, startDeg, endDeg) {
+      const span = ((endDeg - startDeg) % 360 + 360) % 360;
+      if (span === 0) return ``;
+      const p1 = degToPoint(cx, cy, r, startDeg);
+      const p2 = degToPoint(cx, cy, r, endDeg);
+      const largeArc = span > 180 ? 1 : 0;
+      return `M ${cx} ${cy} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 0 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z`;
+    }
+
+    /* ============================================================
+       HUD UPDATES & CONTROLS
+       ============================================================ */
+    function updateHud() {
+      const emEl = document.getElementById(`hud-emeralds`);
+      const stEl = document.getElementById(`hud-streak`);
+      const quEl = document.getElementById(`hud-quests`);
+      const rkEl = document.getElementById(`hud-rank-text`);
+      const xpTxt = document.getElementById(`hud-xp-text`);
+      const xpBar = document.getElementById(`hud-xp-bar`);
+      const xpFill = document.getElementById(`hud-xp-fill`);
+
+      if (emEl) emEl.textContent = `${appState.emeralds}`;
+      if (stEl) stEl.textContent = `${appState.streak}`;
+      if (quEl) quEl.textContent = `${appState.solvedIds.length} / ${QUESTS.length}`;
+
+      let rankName = RANKS[0].name;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (appState.xp >= RANKS[i].minXp) rankName = RANKS[i].name;
+      }
+      if (rkEl) rkEl.textContent = rankName;
+
+      const maxXp = 300;
+      const pct = Math.min(100, Math.round((appState.xp / maxXp) * 100));
+      if (xpTxt) xpTxt.textContent = `${appState.xp} / ${maxXp} XP`;
+      if (xpBar) xpBar.setAttribute(`aria-valuenow`, `${appState.xp}`);
+      if (xpFill) xpFill.style.width = `${pct}%`;
+
+      const sfxBtn = document.getElementById(`sfx-toggle-btn`);
+      const sfxLbl = document.getElementById(`sfx-label`);
+      if (sfxBtn) sfxBtn.setAttribute(`aria-pressed`, appState.sfxEnabled ? `true` : `false`);
+      if (sfxLbl) sfxLbl.textContent = appState.sfxEnabled ? `SFX On` : `SFX Off`;
+    }
+
+    function toggleSfx() {
+      appState.sfxEnabled = !appState.sfxEnabled;
+      updateHud();
+      if (appState.sfxEnabled) playTone(523.25, 0.08, `square`);
+      persistAppState();
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm Reset?`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Reset`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Reset`;
+
+      appState.solvedIds = [];
+      appState.xp = 0;
+      appState.emeralds = 0;
+      appState.streak = 0;
+      appState.activeQuestIndex = 0;
+      appState.endlessActive = false;
+      updateHud();
+      renderQuestMap();
+      renderActiveQuest();
+      persistAppState();
+    }
+
+    /* ============================================================
+       10-QUEST CAMPAIGN + FORGE DRILL
+       ============================================================ */
+    function renderQuestMap() {
+      const list = document.getElementById(`quest-list`);
+      if (!list) return;
+      let html = ``;
+      for (let i = 0; i < QUESTS.length; i++) {
+        const q = QUESTS[i];
+        const solved = appState.solvedIds.indexOf(q.id) !== -1;
+        const isActive = !appState.endlessActive && appState.activeQuestIndex === i;
+        html += `
+          <button type="button" class="quest-node${isActive ? ` active` : ``}${solved ? ` solved` : ``}" onclick="selectQuest(${i})">
+            <span class="quest-num">${q.id}</span>
+            <span>
+              <span class="quest-node-title">${escHtml(q.title)}</span><br>
+              <span class="quest-node-tier">${q.tier}</span>
+            </span>
+            <span class="quest-status-mark">${solved ? `✓ DONE` : `+${q.emeralds} gem${q.emeralds > 1 ? `s` : ``}`}</span>
+          </button>
+        `;
+      }
+      list.innerHTML = html;
+    }
+
+    function selectQuest(idx) {
+      appState.endlessActive = false;
+      appState.activeQuestIndex = Math.max(0, Math.min(QUESTS.length - 1, idx));
+      renderQuestMap();
+      renderActiveQuest();
+      persistAppState();
+    }
+
+    function prevQuest() {
+      if (appState.endlessActive) {
+        selectQuest(QUESTS.length - 1);
+        return;
+      }
+      if (appState.activeQuestIndex > 0) {
+        selectQuest(appState.activeQuestIndex - 1);
+      }
+    }
+
+    function nextQuest() {
+      if (appState.endlessActive) {
+        activateEndlessMode();
+        return;
+      }
+      if (appState.activeQuestIndex < QUESTS.length - 1) {
+        selectQuest(appState.activeQuestIndex + 1);
+      } else {
+        activateEndlessMode();
+      }
+    }
+
+    let drillOrder = [];
+    function generateEndlessQuest() {
+      if (!drillOrder.length) {
+        drillOrder = QUESTS.map(function(_, i) { return i; });
+        for (let i = drillOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = drillOrder[i]; drillOrder[i] = drillOrder[j]; drillOrder[j] = tmp;
+        }
+      }
+      return Object.assign({}, QUESTS[drillOrder.shift()], { drill: true });
+    }
+
+    function activateEndlessMode() {
+      appState.endlessActive = true;
+      appState.endlessQuest = generateEndlessQuest();
+      renderQuestMap();
+      renderActiveQuest();
+      playTone(587.33, 0.08, `square`);
+    }
+
+    function getCurrentQuest() {
+      if (appState.endlessActive && appState.endlessQuest) return appState.endlessQuest;
+      return QUESTS[appState.activeQuestIndex];
+    }
+
+    function buildQuestDiagramSvg(q) {
+      const d = q.diagram;
+      const cx = 150;
+      const cy = 135;
+      const R = 92;
+
+      if (d.kind === `central` || d.kind === `length`) {
+        const pA = degToPoint(cx, cy, R, 0);
+        const pB = degToPoint(cx, cy, R, d.angle);
+        const pMid = degToPoint(cx, cy, 46, d.angle / 2);
+        const pMaj = degToPoint(cx, cy, R + 16, d.angle + (360 - d.angle) / 2);
+        const arcPath = buildArcPath(cx, cy, R, 0, d.angle);
+        const majPath = buildArcPath(cx, cy, R, d.angle, 360);
+        const secPath = buildSectorPath(cx, cy, R, 0, d.angle);
+
+        return `
+          <svg viewBox="0 0 300 270" role="img" aria-label="Circle diagram for ${escHtml(q.title)}">
+            <circle cx="${cx}" cy="${cy}" r="${R}" class="svg-circle-track"></circle>
+            <path d="${secPath}" class="svg-sector-fill"></path>
+            ${d.showMajorQ ? `<path d="${majPath}" class="svg-arc-major"></path>` : ``}
+            <path d="${arcPath}" class="svg-arc-minor"></path>
+            <line x1="${cx}" y1="${cy}" x2="${pA.x.toFixed(1)}" y2="${pA.y.toFixed(1)}" class="svg-radius-line"></line>
+            <line x1="${cx}" y1="${cy}" x2="${pB.x.toFixed(1)}" y2="${pB.y.toFixed(1)}" class="svg-radius-line"></line>
+            <rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" class="svg-center-beacon"></rect>
+            <text x="${cx - 16}" y="${cy + 16}" class="svg-label">O</text>
+            <rect x="${pA.x - 6}" y="${pA.y - 6}" width="12" height="12" class="svg-point-box"></rect>
+            <text x="${pA.x + 12}" y="${pA.y + 5}" class="svg-label">A</text>
+            <rect x="${pB.x - 6}" y="${pB.y - 6}" width="12" height="12" class="svg-point-box"></rect>
+            <text x="${pB.x + 8}" y="${pB.y - 10}" class="svg-label">B</text>
+            <text x="${pMid.x.toFixed(1)}" y="${pMid.y.toFixed(1)}" text-anchor="middle" class="svg-label">${d.angle}°</text>
+            ${d.radiusLabel ? `<text x="${cx + R / 2}" y="${cy + 20}" text-anchor="middle" class="svg-label">r = ${d.radiusLabel}</text>` : ``}
+            ${d.showMajorQ ? `<text x="${pMaj.x.toFixed(1)}" y="${pMaj.y.toFixed(1)}" text-anchor="middle" class="svg-label">?</text>` : ``}
+          </svg>
+        `;
+      }
+
+      if (d.kind === `addition`) {
+        const total = d.a1 + d.a2;
+        const pA = degToPoint(cx, cy, R, 0);
+        const pB = degToPoint(cx, cy, R, d.a1);
+        const pC = degToPoint(cx, cy, R, total);
+        const m1 = degToPoint(cx, cy, R + 16, d.a1 / 2);
+        const m2 = degToPoint(cx, cy, R + 16, d.a1 + d.a2 / 2);
+        return `
+          <svg viewBox="0 0 300 270" role="img" aria-label="Arc addition diagram">
+            <circle cx="${cx}" cy="${cy}" r="${R}" class="svg-circle-track"></circle>
+            <path d="${buildArcPath(cx, cy, R, 0, d.a1)}" class="svg-arc-minor"></path>
+            <path d="${buildArcPath(cx, cy, R, d.a1, total)}" class="svg-arc-second"></path>
+            <line x1="${cx}" y1="${cy}" x2="${pA.x.toFixed(1)}" y2="${pA.y.toFixed(1)}" class="svg-radius-line"></line>
+            <line x1="${cx}" y1="${cy}" x2="${pB.x.toFixed(1)}" y2="${pB.y.toFixed(1)}" class="svg-radius-line"></line>
+            <line x1="${cx}" y1="${cy}" x2="${pC.x.toFixed(1)}" y2="${pC.y.toFixed(1)}" class="svg-radius-line"></line>
+            <rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" class="svg-center-beacon"></rect>
+            <text x="${cx - 16}" y="${cy + 16}" class="svg-label">O</text>
+            <rect x="${pA.x - 6}" y="${pA.y - 6}" width="12" height="12" class="svg-point-box"></rect>
+            <text x="${pA.x + 12}" y="${pA.y + 5}" class="svg-label">A</text>
+            <rect x="${pB.x - 6}" y="${pB.y - 6}" width="12" height="12" class="svg-point-box"></rect>
+            <text x="${pB.x + 8}" y="${pB.y - 10}" class="svg-label">B</text>
+            <rect x="${pC.x - 6}" y="${pC.y - 6}" width="12" height="12" class="svg-point-box"></rect>
+            <text x="${pC.x - 16}" y="${pC.y - 8}" class="svg-label">C</text>
+            <text x="${m1.x.toFixed(1)}" y="${m1.y.toFixed(1)}" text-anchor="middle" class="svg-label">${d.a1}°</text>
+            <text x="${m2.x.toFixed(1)}" y="${m2.y.toFixed(1)}" text-anchor="middle" class="svg-label">${d.a2}°</text>
+          </svg>
+        `;
+      }
+
+      if (d.kind === `backward`) {
+        const pA = degToPoint(cx, cy, R, 0);
+        const pB = degToPoint(cx, cy, R, 110);
+        const pArc = degToPoint(cx, cy, R + 18, 55);
+        return `
+          <svg viewBox="0 0 300 270" role="img" aria-label="Backward arc measure diagram">
+            <circle cx="${cx}" cy="${cy}" r="${R}" class="svg-circle-track"></circle>
+            <path d="${buildSectorPath(cx, cy, R, 0, 110)}" class="svg-sector-fill"></path>
+            <path d="${buildArcPath(cx, cy, R, 0, 110)}" class="svg-arc-minor"></path>
+            <line x1="${cx}" y1="${cy}" x2="${pA.x.toFixed(1)}" y2="${pA.y.toFixed(1)}" class="svg-radius-line"></line>
+            <line x1="${cx}" y1="${cy}" x2="${pB.x.toFixed(1)}" y2="${pB.y.toFixed(1)}" class="svg-radius-line"></line>
+            <rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" class="svg-center-beacon"></rect>
+            <text x="${cx + 22}" y="${cy - 18}" class="svg-label">?°</text>
+            <text x="${cx + 38}" y="${cy + 16}" class="svg-label">r = ${d.radiusLabel}</text>
+            <text x="${pArc.x.toFixed(1)}" y="${pArc.y.toFixed(1)}" text-anchor="middle" class="svg-label">L = ${d.arcLenLabel}</text>
+          </svg>
+        `;
+      }
+
+      if (d.kind === `semi`) {
+        const pA = degToPoint(cx, cy, R, 0);
+        const pB = degToPoint(cx, cy, R, 180);
+        const pTop = degToPoint(cx, cy, R + 18, 90);
+        return `
+          <svg viewBox="0 0 300 270" role="img" aria-label="A semicircle: half of circle O cut by a diameter">
+            <circle cx="${cx}" cy="${cy}" r="${R}" class="svg-circle-track"></circle>
+            <path d="${buildSectorPath(cx, cy, R, 0, 179.99)}" class="svg-sector-fill"></path>
+            <path d="${buildArcPath(cx, cy, R, 0, 179.99)}" class="svg-arc-minor"></path>
+            <line x1="${pB.x.toFixed(1)}" y1="${pB.y.toFixed(1)}" x2="${pA.x.toFixed(1)}" y2="${pA.y.toFixed(1)}" class="svg-radius-line"></line>
+            <rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" class="svg-center-beacon"></rect>
+            <text x="${cx - 6}" y="${cy + 22}" class="svg-label">O</text>
+            <rect x="${pA.x - 6}" y="${pA.y - 6}" width="12" height="12" class="svg-point-box"></rect>
+            <text x="${pA.x + 10}" y="${pA.y + 5}" class="svg-label">A</text>
+            <rect x="${pB.x - 6}" y="${pB.y - 6}" width="12" height="12" class="svg-point-box"></rect>
+            <text x="${pB.x - 22}" y="${pB.y + 5}" class="svg-label">B</text>
+            <text x="${pTop.x.toFixed(1)}" y="${pTop.y.toFixed(1)}" text-anchor="middle" class="svg-label">?°</text>
+          </svg>
+        `;
+      }
+
+      if (d.kind === `concept`) {
+        const pA = degToPoint(cx, cy, R, 0);
+        const pB = degToPoint(cx, cy, R, 70);
+        const pMid = degToPoint(cx, cy, 40, 35);
+        const pArc = degToPoint(cx, cy, R + 20, 35);
+        return `
+          <svg viewBox="0 0 300 270" role="img" aria-label="Circle O with central angle AOB and arc AB">
+            <circle cx="${cx}" cy="${cy}" r="${R}" class="svg-circle-track"></circle>
+            <path d="${buildSectorPath(cx, cy, R, 0, 70)}" class="svg-sector-fill"></path>
+            <path d="${buildArcPath(cx, cy, R, 0, 70)}" class="svg-arc-minor"></path>
+            <line x1="${cx}" y1="${cy}" x2="${pA.x.toFixed(1)}" y2="${pA.y.toFixed(1)}" class="svg-radius-line"></line>
+            <line x1="${cx}" y1="${cy}" x2="${pB.x.toFixed(1)}" y2="${pB.y.toFixed(1)}" class="svg-radius-line"></line>
+            <rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" class="svg-center-beacon"></rect>
+            <text x="${cx - 16}" y="${cy + 16}" class="svg-label">O</text>
+            <rect x="${pA.x - 6}" y="${pA.y - 6}" width="12" height="12" class="svg-point-box"></rect>
+            <text x="${pA.x + 12}" y="${pA.y + 5}" class="svg-label">A</text>
+            <rect x="${pB.x - 6}" y="${pB.y - 6}" width="12" height="12" class="svg-point-box"></rect>
+            <text x="${pB.x + 8}" y="${pB.y - 10}" class="svg-label">B</text>
+            <text x="${pMid.x.toFixed(1)}" y="${pMid.y.toFixed(1)}" text-anchor="middle" class="svg-label">∠AOB</text>
+            <text x="${pArc.x.toFixed(1)}" y="${pArc.y.toFixed(1)}" class="svg-label">arc AB</text>
+            <text x="${cx + 30}" y="${cy + 20}" class="svg-label">r</text>
+          </svg>
+        `;
+      }
+
+      if (d.kind === `tri` && d.angles) {
+        const a1 = d.angles[0], a2 = a1 + d.angles[1];
+        const pA = degToPoint(cx, cy, R, 0);
+        const pB = degToPoint(cx, cy, R, a1);
+        const pC = degToPoint(cx, cy, R, a2);
+        const m1 = degToPoint(cx, cy, R + 18, a1 / 2);
+        const m2 = degToPoint(cx, cy, R + 18, a1 + d.angles[1] / 2);
+        const m3 = degToPoint(cx, cy, R + 20, a2 + d.angles[2] / 2);
+        return `
+          <svg viewBox="0 0 300 270" role="img" aria-label="Three arcs ${d.labels.join(`, `)} filling a full circle">
+            <circle cx="${cx}" cy="${cy}" r="${R}" class="svg-circle-track"></circle>
+            <path d="${buildArcPath(cx, cy, R, 0, a1)}" class="svg-arc-minor"></path>
+            <path d="${buildArcPath(cx, cy, R, a1, a2)}" class="svg-arc-second"></path>
+            <path d="${buildArcPath(cx, cy, R, a2, 360)}" class="svg-arc-major"></path>
+            <line x1="${cx}" y1="${cy}" x2="${pA.x.toFixed(1)}" y2="${pA.y.toFixed(1)}" class="svg-radius-line"></line>
+            <line x1="${cx}" y1="${cy}" x2="${pB.x.toFixed(1)}" y2="${pB.y.toFixed(1)}" class="svg-radius-line"></line>
+            <line x1="${cx}" y1="${cy}" x2="${pC.x.toFixed(1)}" y2="${pC.y.toFixed(1)}" class="svg-radius-line"></line>
+            <rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" class="svg-center-beacon"></rect>
+            <text x="${m1.x.toFixed(1)}" y="${m1.y.toFixed(1)}" text-anchor="middle" class="svg-label">${d.labels[0]}</text>
+            <text x="${m2.x.toFixed(1)}" y="${m2.y.toFixed(1)}" text-anchor="middle" class="svg-label">${d.labels[1]}</text>
+            <text x="${m3.x.toFixed(1)}" y="${m3.y.toFixed(1)}" text-anchor="middle" class="svg-label">${d.labels[2]}</text>
+          </svg>
+        `;
+      }
+
+      if (d.kind === `tri`) {
+        const pA = degToPoint(cx, cy, R, 0);
+        const pB = degToPoint(cx, cy, R, 50);
+        const pC = degToPoint(cx, cy, R, 150);
+        return `
+          <svg viewBox="0 0 300 270" role="img" aria-label="Three arcs making a full 360 degree circle">
+            <circle cx="${cx}" cy="${cy}" r="${R}" class="svg-circle-track"></circle>
+            <path d="${buildArcPath(cx, cy, R, 0, 50)}" class="svg-arc-minor"></path>
+            <path d="${buildArcPath(cx, cy, R, 50, 150)}" class="svg-arc-second"></path>
+            <path d="${buildArcPath(cx, cy, R, 150, 360)}" class="svg-arc-major"></path>
+            <line x1="${cx}" y1="${cy}" x2="${pA.x.toFixed(1)}" y2="${pA.y.toFixed(1)}" class="svg-radius-line"></line>
+            <line x1="${cx}" y1="${cy}" x2="${pB.x.toFixed(1)}" y2="${pB.y.toFixed(1)}" class="svg-radius-line"></line>
+            <line x1="${cx}" y1="${cy}" x2="${pC.x.toFixed(1)}" y2="${pC.y.toFixed(1)}" class="svg-radius-line"></line>
+            <rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" class="svg-center-beacon"></rect>
+            <text x="${pA.x + 10}" y="${pA.y + 4}" class="svg-label">A</text>
+            <text x="${pB.x + 8}" y="${pB.y - 8}" class="svg-label">B</text>
+            <text x="${pC.x - 16}" y="${pC.y - 6}" class="svg-label">C</text>
+            <text x="235" y="96" class="svg-label">x°</text>
+            <text x="135" y="34" class="svg-label">2x°</text>
+            <text x="150" y="250" text-anchor="middle" class="svg-label">(3x + 60)°</text>
+          </svg>
+        `;
+      }
+
+      /* Error analysis diagram */
+      const pA = degToPoint(cx, cy, R, 0);
+      const pB = degToPoint(cx, cy, R, 40);
+      return `
+        <svg viewBox="0 0 300 270" role="img" aria-label="Circle with diameter 18 and arc 40 degrees">
+          <circle cx="${cx}" cy="${cy}" r="${R}" class="svg-circle-track"></circle>
+          <line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" class="svg-diameter-warn"></line>
+          <path d="${buildArcPath(cx, cy, R, 0, 40)}" class="svg-arc-minor"></path>
+          <line x1="${cx}" y1="${cy}" x2="${pB.x.toFixed(1)}" y2="${pB.y.toFixed(1)}" class="svg-radius-line"></line>
+          <rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" class="svg-center-beacon"></rect>
+          <text x="${cx}" y="${cy + 20}" text-anchor="middle" class="svg-label">d = 18</text>
+          <text x="256" y="100" class="svg-label">40°</text>
+        </svg>
+      `;
+    }
+
+    function escHtml(s) {
+      return `${s}`.replace(/&/g, `&amp;`).replace(/</g, `&lt;`).replace(/>/g, `&gt;`).replace(/"/g, `&quot;`);
+    }
+
+    function renderActiveQuest() {
+      const q = getCurrentQuest();
+      if (!q) return;
+      selectedChoice = ``;
+
+      const tierTag = document.getElementById(`q-tier-tag`);
+      const rewardTag = document.getElementById(`q-reward-tag`);
+      const diagBox = document.getElementById(`q-diagram-box`);
+      const storyEl = document.getElementById(`q-story`);
+      const promptEl = document.getElementById(`q-prompt`);
+      const fieldsEl = document.getElementById(`q-answer-fields`);
+      const fb = document.getElementById(`q-feedback`);
+      const worked = document.getElementById(`q-worked-box`);
+      const stepsEl = document.getElementById(`q-worked-steps`);
+
+      if (tierTag) tierTag.textContent = q.drill ? `Forge Drill · Quest ${q.id} · ${q.tier}` : `Quest ${q.id} · ${q.tier}`;
+      if (rewardTag) rewardTag.textContent = `+${q.xp} XP · ${q.emeralds} Gem${q.emeralds > 1 ? `s` : ``}`;
+      if (diagBox) diagBox.innerHTML = buildQuestDiagramSvg(q);
+      if (storyEl) storyEl.textContent = q.story;
+      if (promptEl) promptEl.textContent = q.prompt;
+
+      if (fb) {
+        fb.classList.remove(`visible`, `is-correct`, `is-wrong`, `is-hint`);
+      }
+      if (worked) worked.classList.remove(`visible`);
+
+      /* The worked solution is filled in only after this question is answered (showWorkedSolution). */
+      if (stepsEl) stepsEl.innerHTML = ``;
+      const reviewEl = document.getElementById(`q-review-note`);
+      if (reviewEl) reviewEl.textContent = ``;
+
+      if (fieldsEl) {
+        let fHtml = ``;
+        if (q.choices && q.choices.length) {
+          fHtml += `<div class="choice-stack" role="group" aria-label="Answer choices">`;
+          for (let c = 0; c < q.choices.length; c++) {
+            const ch = q.choices[c];
+            fHtml += `
+              <button type="button" class="choice-option" id="choice-${ch.id}" aria-pressed="false" onclick="selectChoice('${ch.id}')">
+                <span class="choice-letter" aria-hidden="true">${ch.id}</span>
+                <span>${escHtml(ch.label)}</span>
+              </button>
+            `;
+          }
+          fHtml += `</div>`;
+        }
+
+        fHtml += `<div class="answer-row-grid">`;
+        for (let i = 0; i < q.fields.length; i++) {
+          const fl = q.fields[i];
+          fHtml += `
+            <div class="field-block">
+              <label class="control-label" for="ans-${fl.id}">${fl.label}</label>
+              <input type="text" id="ans-${fl.id}" class="text-input" inputmode="text" autocomplete="off" onkeydown="handleQuestInputKey(event)">
+            </div>
+          `;
+        }
+        fHtml += `</div>`;
+
+        if (q.type === `pi-or-dec` || q.type === `error-analysis`) {
+          const firstFieldId = q.fields[0].id;
+          fHtml += `
+            <div class="pi-helper-row">
+              <span class="stat-label">Insert Symbol:</span>
+              <button type="button" class="btn btn-sm" onclick="appendSymbolToInput('ans-${firstFieldId}', 'π')">+ π</button>
+            </div>
+          `;
+        }
+
+        fieldsEl.innerHTML = fHtml;
+      }
+
+      const prevBtn = document.getElementById(`q-prev-btn`);
+      const nextBtn = document.getElementById(`q-next-btn`);
+      if (prevBtn) prevBtn.disabled = !appState.endlessActive && appState.activeQuestIndex === 0;
+      if (nextBtn) nextBtn.textContent = appState.endlessActive ? `Next Drill` : (appState.activeQuestIndex === QUESTS.length - 1 ? `Drill` : `Next`);
+    }
+
+    function selectChoice(choiceId) {
+      selectedChoice = choiceId;
+      const q = getCurrentQuest();
+      if (!q || !q.choices) return;
+      for (let i = 0; i < q.choices.length; i++) {
+        const el = document.getElementById(`choice-${q.choices[i].id}`);
+        if (el) { el.classList.toggle(`selected`, q.choices[i].id === choiceId); el.setAttribute(`aria-pressed`, q.choices[i].id === choiceId ? `true` : `false`); }
+      }
+    }
+
+    function appendSymbolToInput(inputId, sym) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.value = `${inp.value}${sym}`;
+      inp.focus();
+    }
+
+    function handleQuestInputKey(e) {
+      if (e && e.key === `Enter`) {
+        e.preventDefault();
+        checkQuestAnswer();
+      }
+    }
+
+    function parseAnswerNumber(raw) {
+      const clean = `${raw || ``}`.trim().toLowerCase().replace(/°/g, ``).replace(/ft/g, ``).replace(/blocks/g, ``).replace(/\s+/g, ``);
+      if (!clean) return null;
+      const piMatch = clean.match(/^(-?\d*\.?\d*)\*?(pi|π)$/);
+      if (piMatch) {
+        const coeff = piMatch[1] === `` ? 1 : Number(piMatch[1]);
+        if (isNaN(coeff)) return null;
+        return { isPi: true, coeff: coeff, numeric: coeff * Math.PI };
+      }
+      const num = Number(clean);
+      if (isNaN(num)) return null;
+      return { isPi: false, coeff: null, numeric: num };
+    }
+
+    function showWorkedSolution(q) {
+      const stepsEl = document.getElementById(`q-worked-steps`);
+      if (stepsEl) {
+        let sHtml = ``;
+        for (let i = 0; i < q.steps.length; i++) {
+          sHtml += `<li>${escHtml(q.steps[i])}</li>`;
+        }
+        stepsEl.innerHTML = sHtml;
+      }
+      const reviewEl = document.getElementById(`q-review-note`);
+      if (reviewEl) reviewEl.textContent = q.review ? `Review in the Lesson Notes: ${q.review}` : ``;
+      const worked = document.getElementById(`q-worked-box`);
+      if (worked) worked.classList.add(`visible`);
+    }
+
+    function checkQuestAnswer() {
+      const q = getCurrentQuest();
+      if (!q) return;
+      const fb = document.getElementById(`q-feedback`);
+      const fbTitle = document.getElementById(`q-feedback-title`);
+      const fbBody = document.getElementById(`q-feedback-body`);
+      const worked = document.getElementById(`q-worked-box`);
+
+      if (q.choices && !selectedChoice) {
+        if (fb && fbTitle && fbBody) {
+          fb.className = `feedback-banner visible is-wrong`;
+          fbTitle.textContent = `Pick an answer first`;
+          fbBody.textContent = `Select one of the choices A–D before forging your answer.`;
+        }
+        return;
+      }
+
+      let allMatch = true;
+      let exactPiBonus = false;
+
+      if (q.choices && selectedChoice !== q.expectedChoice) {
+        allMatch = false;
+      }
+
+      for (let i = 0; i < q.fields.length; i++) {
+        const fl = q.fields[i];
+        const inp = document.getElementById(`ans-${fl.id}`);
+        if (!inp) continue;
+        const parsed = parseAnswerNumber(inp.value);
+        if (!parsed) {
+          if (fb && fbTitle && fbBody) {
+            fb.className = `feedback-banner visible is-wrong`;
+            fbTitle.textContent = `Missing or invalid number`;
+            fbBody.textContent = `Fill in "${fl.label}" with a number (or expression like 2π).`;
+          }
+          playErrorBuzz();
+          return;
+        }
+
+        if (typeof fl.expectedPi === `number`) {
+          if (parsed.isPi) {
+            if (Math.abs(parsed.coeff - fl.expectedPi) <= 0.02) {
+              exactPiBonus = true;
+            } else {
+              allMatch = false;
+            }
+          } else {
+            if (Math.abs(parsed.numeric - fl.expectedDec) > (fl.tol || 0.15)) {
+              allMatch = false;
+            }
+          }
+        } else {
+          if (parsed.isPi || Math.abs(parsed.numeric - fl.expected) > (fl.tol || 0.01)) {
+            allMatch = false;
+          }
+        }
+      }
+
+      if (allMatch) {
+        playSuccessChime();
+        appState.streak += 1;
+        const alreadySolved = q.id !== `endless` && appState.solvedIds.indexOf(q.id) !== -1;
+        let bonusNote = ``;
+        if (!alreadySolved) {
+          if (q.id !== `endless`) appState.solvedIds.push(q.id);
+          const xpGain = q.xp + (exactPiBonus ? 5 : 0);
+          appState.xp += xpGain;
+          appState.emeralds += q.emeralds;
+          bonusNote = exactPiBonus
+            ? `Earned +${xpGain} XP (includes +5 Exact-π Bonus!) and ${q.emeralds} Gem(s).`
+            : `Earned +${xpGain} XP and ${q.emeralds} Gem(s).`;
+        } else {
+          bonusNote = `Quest already cleared! Streak is now ${appState.streak}.`;
+        }
+
+        if (fb && fbTitle && fbBody) {
+          fb.className = `feedback-banner visible is-correct`;
+          fbTitle.textContent = `Arc Forged! Correct! ${q.answerText} is right.`;
+          fbBody.textContent = bonusNote;
+        }
+        showWorkedSolution(q);
+        updateHud();
+        renderQuestMap();
+        persistAppState();
+      } else {
+        playErrorBuzz();
+        appState.streak = 0;
+        if (fb && fbTitle && fbBody) {
+          fb.className = `feedback-banner visible is-wrong`;
+          fbTitle.textContent = `Not quite — Try Again`;
+          fbBody.textContent = `Read the worked solution below, then try again.`;
+        }
+        showWorkedSolution(q);
+        updateHud();
+        persistAppState();
+      }
+    }
+
+    function toggleQuestHint() {
+      const q = getCurrentQuest();
+      if (!q) return;
+      const fb = document.getElementById(`q-feedback`);
+      const fbTitle = document.getElementById(`q-feedback-title`);
+      const fbBody = document.getElementById(`q-feedback-body`);
+      if (fb && fbTitle && fbBody) {
+        fb.className = `feedback-banner visible is-hint`;
+        fbTitle.textContent = `Forge Hint`;
+        fbBody.textContent = q.hint;
+      }
+    }
+
+    /* ============================================================
+       BOOTSTRAP
+       ============================================================ */
+    function initApp() {
+      updateHud();
+      renderQuestMap();
+      renderActiveQuest();
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
